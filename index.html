@@ -1,0 +1,3419 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Аурум — ресторан авторской кухни</title>
+  <meta name="description" content="Аурум — ресторан авторской кухни. Меню, бронирование столиков, банкеты и мероприятия.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700&family=Noto+Sans+Armenian:wght@400;500;600;700&family=Noto+Serif+Armenian:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+/* =========================================================
+   Аурум — демонстрационный сайт ресторана
+   Общие стили для всех страниц
+   ========================================================= */
+
+:root {
+  --bg: #0f0d0b;
+  --bg-2: #171411;
+  --bg-3: #201c18;
+  --cream: #f4ede2;
+  --text: #e9e2d6;
+  --muted: #a39a8c;
+  --gold: #c9a66b;
+  --gold-2: #e2c48f;
+  --line: rgba(201, 166, 107, 0.22);
+  --danger: #e06c5c;
+  --success: #7fbf8e;
+  --radius: 14px;
+  --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --serif: "Cormorant Garamond", "Noto Serif Armenian", Georgia, serif;
+  --sans: "Manrope", "Noto Sans Armenian", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --header-h: 76px;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+body.no-scroll { overflow: hidden; }
+
+[hidden] { display: none !important; }
+img { max-width: 100%; display: block; }
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+
+h1, h2, h3, h4 {
+  font-family: var(--serif);
+  font-weight: 600;
+  line-height: 1.15;
+  margin: 0 0 0.5em;
+  color: var(--cream);
+  letter-spacing: 0.01em;
+}
+h1 { font-size: clamp(2.6rem, 6vw, 5.2rem); }
+h2 { font-size: clamp(2rem, 4vw, 3.2rem); }
+h3 { font-size: 1.55rem; }
+p { margin: 0 0 1em; }
+
+.container { width: min(1200px, 92%); margin-inline: auto; }
+
+.section { padding: clamp(64px, 9vw, 120px) 0; }
+.section--alt { background: var(--bg-2); }
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.78rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 14px;
+}
+.eyebrow::before { content: ""; width: 36px; height: 1px; background: var(--gold); }
+
+.section-head { text-align: center; max-width: 680px; margin: 0 auto 56px; }
+.section-head .eyebrow::after { content: ""; width: 36px; height: 1px; background: var(--gold); }
+.section-head p { color: var(--muted); }
+
+.muted { color: var(--muted); }
+.gold { color: var(--gold); }
+
+/* ---------- Кнопки ---------- */
+.btn {
+  --b: var(--gold);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 30px;
+  border-radius: 999px;
+  border: 1px solid var(--b);
+  background: var(--b);
+  color: #17130e;
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0.03em;
+  transition: transform 0.3s var(--ease), background 0.3s, color 0.3s, box-shadow 0.3s;
+  white-space: nowrap;
+}
+.btn:hover { transform: translateY(-2px); background: var(--gold-2); box-shadow: 0 10px 30px rgba(201, 166, 107, 0.3); }
+.btn:active { transform: translateY(0); }
+.btn--ghost { background: transparent; color: var(--cream); border-color: rgba(244, 237, 226, 0.5); }
+.btn--ghost:hover { background: var(--cream); color: #17130e; border-color: var(--cream); }
+.btn--sm { padding: 10px 20px; font-size: 0.88rem; }
+.btn--block { width: 100%; }
+.btn:disabled { opacity: 0.45; pointer-events: none; }
+
+.link-arrow { color: var(--gold); font-weight: 600; display: inline-flex; gap: 8px; align-items: center; transition: gap 0.3s; }
+.link-arrow:hover { gap: 14px; }
+
+/* ---------- Шапка ---------- */
+.header {
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--header-h);
+  z-index: 50;
+  transition: background 0.4s, box-shadow 0.4s, backdrop-filter 0.4s;
+}
+.header.is-solid,
+body:not(.has-hero) .header {
+  background: rgba(15, 13, 11, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 1px 0 var(--line);
+}
+.header__inner { height: 100%; display: flex; align-items: center; gap: 28px; }
+
+.logo { display: flex; align-items: center; gap: 12px; }
+.logo__mark {
+  width: 42px; height: 42px; border-radius: 50%;
+  border: 1px solid var(--gold);
+  display: grid; place-items: center;
+  font-family: var(--serif); font-size: 1.4rem; color: var(--gold);
+}
+.logo__text { font-family: var(--serif); font-size: 1.6rem; color: var(--cream); line-height: 1; }
+.logo__text small { display: block; white-space: nowrap; font-family: var(--sans); font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+
+.nav { margin-left: auto; display: flex; gap: 4px; }
+.nav a {
+  position: relative;
+  padding: 8px 12px;
+  font-size: 0.92rem;
+  color: var(--text);
+  transition: color 0.3s;
+}
+.nav a::after {
+  content: ""; position: absolute; left: 12px; right: 12px; bottom: 2px;
+  height: 1px; background: var(--gold);
+  transform: scaleX(0); transform-origin: left; transition: transform 0.35s var(--ease);
+}
+.nav a:hover, .nav a.is-active { color: var(--gold); }
+.nav a:hover::after, .nav a.is-active::after { transform: scaleX(1); }
+
+.header__actions { display: flex; align-items: center; gap: 12px; }
+
+.cart-btn {
+  position: relative;
+  width: 46px; height: 46px; border-radius: 50%;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+  display: grid; place-items: center;
+  transition: border-color 0.3s, background 0.3s;
+}
+.cart-btn:hover { border-color: var(--gold); background: rgba(201, 166, 107, 0.1); }
+.cart-btn svg { width: 20px; height: 20px; }
+.cart-count {
+  position: absolute; top: -4px; right: -4px;
+  min-width: 20px; height: 20px; padding: 0 5px;
+  border-radius: 10px; background: var(--gold); color: #17130e;
+  font-size: 0.72rem; font-weight: 700; display: grid; place-items: center;
+  transform: scale(0); transition: transform 0.3s var(--ease);
+}
+.cart-count.is-visible { transform: scale(1); }
+.cart-count.bump { animation: bump 0.45s var(--ease); }
+@keyframes bump { 50% { transform: scale(1.45); } }
+
+/* Переключатель языка */
+.lang { position: relative; }
+.lang__btn {
+  height: 46px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03); display: inline-flex; align-items: center; gap: 8px;
+  font-size: 0.85rem; font-weight: 600; letter-spacing: 0.06em; transition: border-color 0.3s, background 0.3s;
+}
+.lang__btn:hover, .lang.is-open .lang__btn { border-color: var(--gold); background: rgba(201, 166, 107, 0.1); }
+.lang__btn svg { width: 17px; height: 17px; color: var(--gold); }
+.lang__menu {
+  position: absolute; right: 0; top: calc(100% + 10px); min-width: 180px; padding: 6px;
+  background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow);
+  opacity: 0; visibility: hidden; transform: translateY(-6px); transition: all 0.25s var(--ease); z-index: 60;
+}
+.lang.is-open .lang__menu { opacity: 1; visibility: visible; transform: none; }
+.lang__menu button {
+  width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 0; border-radius: 8px;
+  background: transparent; text-align: left; font-size: 0.92rem; transition: background 0.2s, color 0.2s;
+}
+.lang__menu button b { width: 28px; font-size: 0.75rem; color: var(--muted); letter-spacing: 0.06em; }
+.lang__menu button:hover { background: rgba(201, 166, 107, 0.1); color: var(--gold); }
+.lang__menu button[aria-checked="true"] { color: var(--gold); }
+.lang__menu button[aria-checked="true"]::after { content: "✓"; margin-left: auto; }
+:lang(hy) h1 { font-size: clamp(2.2rem, 5vw, 4.4rem); }
+
+.burger {
+  display: none;
+  width: 46px; height: 46px; border: 1px solid var(--line); border-radius: 50%;
+  background: transparent; position: relative;
+}
+.burger span, .burger span::before, .burger span::after {
+  position: absolute; left: 50%; width: 18px; height: 1.5px; background: var(--cream);
+  transform: translateX(-50%); transition: transform 0.3s, opacity 0.3s;
+}
+.burger span { top: 50%; }
+.burger span::before, .burger span::after { content: ""; }
+.burger span::before { top: -6px; }
+.burger span::after { top: 6px; }
+body.menu-open .burger span { background: transparent; }
+body.menu-open .burger span::before { transform: translate(-50%, 6px) rotate(45deg); }
+body.menu-open .burger span::after { transform: translate(-50%, -6px) rotate(-45deg); }
+
+/* Шапка подстраивается под длину пунктов меню на любом языке (см. fitHeader в скриптах) */
+body.nav-tight .logo__text small { display: none; }
+body.nav-tight .nav a { padding: 8px 8px; font-size: 0.86rem; }
+body.nav-compact .nav {
+  position: fixed; inset: var(--header-h) 0 0; flex-direction: column; gap: 0;
+  background: rgba(15, 13, 11, 0.98); padding: 20px 6%;
+  transform: translateX(100%); transition: transform 0.45s var(--ease); overflow-y: auto;
+}
+body.nav-compact.menu-open .nav { transform: none; }
+body.nav-compact .nav a { font-family: var(--serif); font-size: 1.8rem; padding: 14px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+body.nav-compact .nav a::after { display: none; }
+body.nav-compact .burger { display: block; }
+body.nav-compact .header__actions .btn { display: none; }
+body.nav-compact .header__actions { margin-left: auto; }
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  align-items: center;
+  padding: calc(var(--header-h) + 40px) 0 80px;
+  overflow: hidden;
+}
+.hero__bg {
+  position: absolute; inset: 0;
+  background: center/cover no-repeat;
+  transform: scale(1.08);
+  animation: heroZoom 18s ease-out forwards;
+}
+@keyframes heroZoom { to { transform: scale(1); } }
+.hero::after {
+  content: ""; position: absolute; inset: 0;
+  background:
+    linear-gradient(90deg, rgba(10, 8, 6, 0.92) 0%, rgba(10, 8, 6, 0.55) 55%, rgba(10, 8, 6, 0.3) 100%),
+    linear-gradient(0deg, var(--bg) 0%, transparent 30%);
+}
+.hero__content { position: relative; z-index: 1; }
+.hero__content > * { max-width: 700px; }
+.hero__content p { font-size: 1.15rem; color: #d6cdbf; max-width: 540px; }
+.hero__actions { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 34px; }
+.hero__meta { display: flex; gap: 40px; margin-top: 56px; flex-wrap: wrap; }
+.hero__meta div { font-family: var(--serif); font-size: 2.2rem; color: var(--gold); line-height: 1; }
+.hero__meta span { display: block; font-family: var(--sans); font-size: 0.8rem; color: var(--muted); margin-top: 6px; letter-spacing: 0.06em; }
+.scroll-hint {
+  position: absolute; left: 50%; bottom: 28px; z-index: 1; transform: translateX(-50%);
+  width: 26px; height: 42px; border: 1px solid rgba(244, 237, 226, 0.4); border-radius: 14px;
+}
+.scroll-hint::after {
+  content: ""; position: absolute; left: 50%; top: 8px; width: 3px; height: 8px; border-radius: 2px;
+  background: var(--gold); transform: translateX(-50%); animation: scrollHint 1.8s infinite;
+}
+@keyframes scrollHint { 0% { opacity: 0; top: 6px; } 40% { opacity: 1; } 100% { opacity: 0; top: 22px; } }
+
+/* Шапка внутренних страниц */
+.page-hero {
+  position: relative;
+  padding: calc(var(--header-h) + 70px) 0 70px;
+  text-align: center;
+  overflow: hidden;
+}
+.page-hero__bg { position: absolute; inset: 0; background: center/cover no-repeat; }
+.page-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15, 13, 11, 0.75), rgba(15, 13, 11, 0.95)); }
+.page-hero > .container { position: relative; z-index: 1; }
+.page-hero p { color: var(--muted); max-width: 620px; margin: 0 auto; }
+.breadcrumbs { font-size: 0.85rem; color: var(--muted); margin-bottom: 14px; }
+.breadcrumbs a:hover { color: var(--gold); }
+
+/* ---------- О ресторане ---------- */
+.about { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(40px, 6vw, 90px); align-items: center; }
+.about__media { position: relative; }
+.about__media img { border-radius: var(--radius); aspect-ratio: 4 / 5; object-fit: cover; width: 100%; box-shadow: var(--shadow); }
+.about__media .about__small {
+  position: absolute; right: -30px; bottom: -40px; width: 48%;
+  aspect-ratio: 1; border: 6px solid var(--bg); border-radius: var(--radius);
+}
+.about__badge {
+  position: absolute; left: -24px; top: 32px;
+  background: var(--gold); color: #17130e; border-radius: var(--radius);
+  padding: 18px 22px; text-align: center; box-shadow: var(--shadow);
+}
+.about__badge b { display: block; font-family: var(--serif); font-size: 2.4rem; line-height: 1; }
+.about__badge span { font-size: 0.78rem; font-weight: 600; }
+.signature { font-family: var(--serif); font-style: italic; font-size: 1.6rem; color: var(--gold); margin-top: 10px; }
+
+/* ---------- Карточки блюд ---------- */
+.grid { display: grid; gap: 28px; }
+.grid--3 { grid-template-columns: repeat(3, 1fr); }
+.grid--4 { grid-template-columns: repeat(4, 1fr); }
+
+.dish {
+  background: var(--bg-3);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex; flex-direction: column;
+  transition: transform 0.45s var(--ease), box-shadow 0.45s, border-color 0.45s;
+}
+.dish:hover { transform: translateY(-6px); box-shadow: var(--shadow); border-color: var(--line); }
+.dish__img { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #2a241e; }
+.dish__img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s var(--ease); }
+.dish:hover .dish__img img { transform: scale(1.08); }
+.dish__tags { position: absolute; top: 12px; left: 12px; display: flex; gap: 6px; flex-wrap: wrap; }
+.tag {
+  font-size: 0.7rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 4px 10px; border-radius: 999px; background: rgba(15, 13, 11, 0.78); color: var(--gold-2);
+  backdrop-filter: blur(6px);
+}
+.tag--hit { background: var(--gold); color: #17130e; }
+.dish__body { padding: 20px 22px 22px; display: flex; flex-direction: column; flex: 1; }
+.dish__title { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.dish__title h3 { font-size: 1.4rem; margin: 0 0 6px; }
+.dish__weight { font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
+.dish__desc { color: var(--muted); font-size: 0.92rem; flex: 1; }
+.dish__foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 10px; }
+.price { font-family: var(--serif); font-size: 1.7rem; color: var(--gold); font-weight: 600; line-height: 1; }
+
+/* Счётчик количества */
+.qty {
+  display: inline-flex; align-items: center;
+  border: 1px solid var(--line); border-radius: 999px; overflow: hidden;
+  background: rgba(255, 255, 255, 0.02);
+}
+.qty button {
+  width: 36px; height: 36px; border: 0; background: transparent; color: var(--gold);
+  font-size: 1.15rem; line-height: 1; transition: background 0.25s;
+}
+.qty button:hover { background: rgba(201, 166, 107, 0.15); }
+.qty span { min-width: 28px; text-align: center; font-weight: 600; }
+
+/* ---------- Преимущества ---------- */
+.feature {
+  padding: 34px 28px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: linear-gradient(180deg, rgba(201, 166, 107, 0.05), transparent);
+  transition: transform 0.4s var(--ease), border-color 0.4s, background 0.4s;
+}
+.feature:hover { transform: translateY(-6px); border-color: var(--gold); background: linear-gradient(180deg, rgba(201, 166, 107, 0.12), transparent); }
+.feature__icon {
+  width: 58px; height: 58px; border-radius: 50%; border: 1px solid var(--gold);
+  display: grid; place-items: center; margin-bottom: 22px; color: var(--gold);
+}
+.feature__icon svg { width: 26px; height: 26px; }
+.feature h3 { font-size: 1.35rem; }
+.feature p { color: var(--muted); font-size: 0.94rem; margin: 0; }
+
+/* ---------- Интерьер (мозаика) ---------- */
+.mosaic { display: grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 260px 260px; gap: 18px; }
+.mosaic__item { position: relative; overflow: hidden; border-radius: var(--radius); cursor: zoom-in; background: #2a241e; }
+.mosaic__item:first-child { grid-row: span 2; }
+.mosaic__item:last-child { grid-column: span 2; }
+.mosaic__item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s var(--ease); }
+.mosaic__item:hover img { transform: scale(1.07); }
+
+/* ---------- Отзывы ---------- */
+.review { padding: 34px; border-radius: var(--radius); background: var(--bg-3); position: relative; }
+.review::before { content: "“"; position: absolute; top: 4px; right: 24px; font-family: var(--serif); font-size: 6rem; color: rgba(201, 166, 107, 0.2); line-height: 1; }
+.review .stars { color: var(--gold); letter-spacing: 3px; margin-bottom: 14px; }
+.review p { font-style: italic; color: #d6cdbf; }
+.review b { font-family: var(--serif); font-size: 1.2rem; color: var(--cream); }
+
+/* ---------- CTA ---------- */
+.cta {
+  position: relative; border-radius: calc(var(--radius) * 1.5); overflow: hidden;
+  padding: clamp(48px, 7vw, 90px) clamp(24px, 6vw, 80px);
+  text-align: center;
+}
+.cta__bg { position: absolute; inset: 0; background: center/cover no-repeat; }
+.cta::after { content: ""; position: absolute; inset: 0; background: rgba(15, 13, 11, 0.75); }
+.cta > * { position: relative; z-index: 1; }
+.cta p { color: #d6cdbf; max-width: 560px; margin: 0 auto 28px; }
+
+/* ---------- Контакты ---------- */
+.contact-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 40px; align-items: stretch; }
+.contact-list { display: grid; gap: 22px; }
+.contact-item { display: flex; gap: 18px; align-items: flex-start; }
+.contact-item__icon {
+  flex: none; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line);
+  display: grid; place-items: center; color: var(--gold);
+}
+.contact-item__icon svg { width: 20px; height: 20px; }
+.contact-item h4 { font-family: var(--sans); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.2em; color: var(--muted); margin: 0 0 4px; font-weight: 600; }
+.contact-item p, .contact-item a { margin: 0; color: var(--cream); font-size: 1.05rem; }
+.contact-item a:hover { color: var(--gold); }
+.hours { width: 100%; border-collapse: collapse; }
+.hours td { padding: 4px 0; color: var(--cream); }
+.hours td:last-child { text-align: right; color: var(--gold); }
+.hours tr.is-today td { font-weight: 700; }
+
+.map {
+  position: relative; border-radius: var(--radius); overflow: hidden; min-height: 400px;
+  border: 1px solid var(--line); background: #1d1915;
+}
+.map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; filter: grayscale(0.6) invert(0.9) hue-rotate(180deg) contrast(0.9); }
+.map__pin {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -100%); z-index: 2; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center;
+}
+.map__pin span {
+  background: var(--gold); color: #17130e; font-weight: 700; font-size: 0.85rem;
+  padding: 6px 14px; border-radius: 999px; box-shadow: var(--shadow); white-space: nowrap;
+}
+.map__pin i { width: 14px; height: 14px; background: var(--gold); border-radius: 50%; margin-top: 6px; box-shadow: 0 0 0 6px rgba(201, 166, 107, 0.3); animation: pulse 2s infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 14px rgba(201, 166, 107, 0); } }
+.map__note { position: absolute; left: 12px; bottom: 12px; z-index: 2; font-size: 0.75rem; background: rgba(15, 13, 11, 0.85); padding: 4px 10px; border-radius: 6px; color: var(--muted); }
+
+.socials { display: flex; gap: 10px; flex-wrap: wrap; }
+.socials a {
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line);
+  display: grid; place-items: center; color: var(--cream);
+  transition: background 0.3s, color 0.3s, border-color 0.3s, transform 0.3s;
+}
+.socials a:hover { background: var(--gold); color: #17130e; border-color: var(--gold); transform: translateY(-3px); }
+.socials svg { width: 18px; height: 18px; }
+
+/* ---------- Подвал ---------- */
+.footer { background: #0a0807; border-top: 1px solid var(--line); padding: 70px 0 30px; }
+.footer__grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.2fr; gap: 40px; }
+.footer h4 { font-family: var(--sans); font-size: 0.8rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); margin-bottom: 18px; }
+.footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.footer a { color: var(--muted); transition: color 0.3s; }
+.footer a:hover { color: var(--gold); }
+.footer p { color: var(--muted); font-size: 0.94rem; }
+.footer__bottom { margin-top: 50px; padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, 0.06); display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; font-size: 0.85rem; color: var(--muted); }
+
+/* ---------- Меню: панель фильтров ---------- */
+.menu-toolbar {
+  position: sticky; top: var(--header-h); z-index: 20;
+  background: rgba(15, 13, 11, 0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line); padding: 16px 0;
+}
+.menu-toolbar__row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; flex: 1; padding-bottom: 2px; }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; padding: 9px 18px; border-radius: 999px; border: 1px solid var(--line);
+  background: transparent; font-size: 0.9rem; transition: all 0.3s;
+}
+.chip:hover { border-color: var(--gold); color: var(--gold); }
+.chip.is-active { background: var(--gold); color: #17130e; border-color: var(--gold); font-weight: 600; }
+.search {
+  position: relative; flex: 0 1 280px; min-width: 200px;
+}
+.search input {
+  width: 100%; padding: 11px 16px 11px 42px; border-radius: 999px; border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04); outline: none; transition: border-color 0.3s;
+}
+.search input:focus { border-color: var(--gold); }
+.search svg { position: absolute; left: 15px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); color: var(--muted); }
+.menu-filters { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 12px; font-size: 0.88rem; color: var(--muted); }
+.menu-filters label { display: inline-flex; gap: 8px; align-items: center; cursor: pointer; padding: 6px 12px; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 999px; transition: border-color 0.3s; }
+.menu-filters label:hover { border-color: var(--line); }
+.menu-filters input[type="checkbox"] { accent-color: var(--gold); }
+.menu-filters select { background: var(--bg-3); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; outline: none; }
+.menu-count { margin-left: auto; }
+
+.empty { text-align: center; padding: 70px 20px; color: var(--muted); }
+.empty svg { width: 64px; height: 64px; color: var(--gold); opacity: 0.6; margin-bottom: 14px; }
+.empty h3 { color: var(--cream); }
+
+/* ---------- Корзина ---------- */
+.cart-layout { display: grid; grid-template-columns: 1fr 400px; gap: 36px; align-items: start; }
+.cart-list { display: grid; gap: 16px; }
+.cart-item {
+  display: grid; grid-template-columns: 110px 1fr auto; gap: 20px; align-items: center;
+  padding: 16px; border-radius: var(--radius); background: var(--bg-3);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  animation: fadeUp 0.45s var(--ease);
+}
+.cart-item img { width: 110px; height: 90px; object-fit: cover; border-radius: 10px; background: #2a241e; }
+.cart-item h3 { font-size: 1.3rem; margin: 0 0 4px; }
+.cart-item__price { color: var(--muted); font-size: 0.9rem; }
+.cart-item__right { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.cart-item__sum { font-family: var(--serif); font-size: 1.5rem; color: var(--gold); }
+.icon-btn {
+  width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.1);
+  background: transparent; display: grid; place-items: center; color: var(--muted);
+  transition: all 0.3s;
+}
+.icon-btn:hover { color: var(--danger); border-color: var(--danger); }
+.icon-btn svg { width: 16px; height: 16px; }
+.cart-item.is-removing { animation: fadeOut 0.3s forwards; }
+@keyframes fadeOut { to { opacity: 0; transform: translateX(30px); } }
+
+.summary {
+  position: sticky; top: calc(var(--header-h) + 20px);
+  padding: 30px; border-radius: var(--radius); background: var(--bg-2); border: 1px solid var(--line);
+}
+.summary__row { display: flex; justify-content: space-between; padding: 8px 0; color: var(--muted); }
+.summary__row b { color: var(--cream); font-weight: 600; }
+.summary__total { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 16px; font-size: 1.1rem; }
+.summary__total b { font-family: var(--serif); font-size: 2rem; color: var(--gold); }
+.promo-hint { font-size: 0.82rem; color: var(--muted); margin: 6px 0 0; }
+.progress { height: 4px; background: rgba(255, 255, 255, 0.08); border-radius: 2px; overflow: hidden; margin-top: 8px; }
+.progress i { display: block; height: 100%; background: var(--gold); transition: width 0.5s var(--ease); }
+
+/* ---------- Формы ---------- */
+.form { display: grid; gap: 18px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.form-row--3 { grid-template-columns: repeat(3, 1fr); }
+.field { display: grid; gap: 8px; }
+.field label { font-size: 0.82rem; font-weight: 600; letter-spacing: 0.06em; color: var(--muted); }
+.field label .req { color: var(--gold); }
+.field input, .field select, .field textarea {
+  width: 100%; padding: 13px 16px; border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.035);
+  outline: none; transition: border-color 0.3s, background 0.3s, box-shadow 0.3s;
+  color-scheme: dark;
+}
+.field select option { background: var(--bg-3); }
+.field textarea { resize: vertical; min-height: 110px; }
+.field input:focus, .field select:focus, .field textarea:focus {
+  border-color: var(--gold); background: rgba(201, 166, 107, 0.05); box-shadow: 0 0 0 4px rgba(201, 166, 107, 0.12);
+}
+.field.has-error input, .field.has-error select, .field.has-error textarea { border-color: var(--danger); }
+.field__error { font-size: 0.8rem; color: var(--danger); min-height: 0; display: none; }
+.field.has-error .field__error { display: block; animation: shake 0.35s; }
+@keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.radio-group { display: flex; gap: 10px; flex-wrap: wrap; }
+.radio-group label {
+  flex: 1; min-width: 120px; padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.1);
+  cursor: pointer; display: flex; gap: 10px; align-items: center; color: var(--text); font-weight: 500; letter-spacing: 0;
+  transition: border-color 0.3s, background 0.3s;
+}
+.radio-group label:has(input:checked) { border-color: var(--gold); background: rgba(201, 166, 107, 0.08); }
+.radio-group input { accent-color: var(--gold); }
+.form-note { font-size: 0.8rem; color: var(--muted); }
+
+/* Выбор времени */
+.time-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
+.time-slot {
+  padding: 10px 0; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.1); background: transparent;
+  font-size: 0.9rem; transition: all 0.25s;
+}
+.time-slot:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
+.time-slot.is-active { background: var(--gold); color: #17130e; border-color: var(--gold); font-weight: 700; }
+.time-slot:disabled { opacity: 0.3; text-decoration: line-through; cursor: not-allowed; }
+
+.guests { display: flex; gap: 8px; flex-wrap: wrap; }
+.guests button {
+  width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.12); background: transparent;
+  font-weight: 600; transition: all 0.25s;
+}
+.guests button:hover { border-color: var(--gold); color: var(--gold); }
+.guests button.is-active { background: var(--gold); color: #17130e; border-color: var(--gold); }
+
+.booking-layout { display: grid; grid-template-columns: 1.4fr 1fr; gap: 40px; align-items: start; }
+.card { padding: clamp(24px, 4vw, 40px); border-radius: var(--radius); background: var(--bg-2); border: 1px solid var(--line); }
+.booking-aside img { border-radius: var(--radius); aspect-ratio: 4 / 3; object-fit: cover; width: 100%; margin-bottom: 24px; }
+.booking-aside ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.booking-aside li { display: flex; gap: 12px; color: var(--muted); }
+.booking-aside li::before { content: "✦"; color: var(--gold); }
+
+/* ---------- Услуги ---------- */
+.service {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-radius: var(--radius); overflow: hidden;
+  background: var(--bg-3); border: 1px solid rgba(255, 255, 255, 0.05);
+  transition: border-color 0.4s, box-shadow 0.4s;
+}
+.service:hover { border-color: var(--line); box-shadow: var(--shadow); }
+.service + .service { margin-top: 28px; }
+.service:nth-child(even) .service__img { order: 2; }
+.service__img { position: relative; overflow: hidden; min-height: 340px; background: #2a241e; }
+.service__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s var(--ease); }
+.service:hover .service__img img { transform: scale(1.06); }
+.service__body { padding: clamp(28px, 4vw, 56px); display: flex; flex-direction: column; justify-content: center; }
+.service__num { font-family: var(--serif); font-size: 1rem; color: var(--gold); letter-spacing: 0.2em; }
+.service__body p { color: var(--muted); }
+.service__actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+.check-list { list-style: none; padding: 0; margin: 0 0 20px; display: grid; gap: 10px; }
+.check-list li { display: flex; gap: 12px; }
+.check-list li::before { content: "✓"; color: var(--gold); font-weight: 700; }
+
+/* ---------- Галерея ---------- */
+.gallery { columns: 3 300px; column-gap: 18px; }
+.gallery__item {
+  break-inside: avoid; margin-bottom: 18px; position: relative; border-radius: var(--radius); overflow: hidden;
+  cursor: zoom-in; background: #2a241e; animation: fadeUp 0.5s var(--ease) both;
+}
+.gallery__item img { width: 100%; transition: transform 0.8s var(--ease), filter 0.5s; }
+.gallery__item:nth-child(3n) img { aspect-ratio: 3 / 4; object-fit: cover; }
+.gallery__item:nth-child(3n + 1) img { aspect-ratio: 4 / 3; object-fit: cover; }
+.gallery__item:nth-child(3n + 2) img { aspect-ratio: 1; object-fit: cover; }
+.gallery__item figcaption {
+  position: absolute; inset: auto 0 0; padding: 40px 18px 16px;
+  background: linear-gradient(0deg, rgba(10, 8, 6, 0.85), transparent);
+  font-family: var(--serif); font-size: 1.25rem; color: var(--cream);
+  transform: translateY(100%); transition: transform 0.4s var(--ease);
+}
+.gallery__item:hover img { transform: scale(1.06); }
+.gallery__item:hover figcaption { transform: translateY(0); }
+.gallery-filter { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 40px; }
+
+/* ---------- Модальные окна ---------- */
+.modal {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 20px;
+  background: rgba(5, 4, 3, 0.78); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  opacity: 0; visibility: hidden; transition: opacity 0.35s, visibility 0.35s;
+}
+.modal.is-open { opacity: 1; visibility: visible; }
+.modal__box {
+  position: relative; width: min(560px, 100%); max-height: calc(100vh - 40px); overflow: auto;
+  background: var(--bg-2); border: 1px solid var(--line); border-radius: calc(var(--radius) * 1.3);
+  padding: clamp(28px, 5vw, 44px); box-shadow: var(--shadow);
+  transform: translateY(24px) scale(0.97); transition: transform 0.4s var(--ease);
+}
+.modal.is-open .modal__box { transform: none; }
+.modal__close {
+  position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.12); background: transparent; color: var(--cream); font-size: 1.4rem; line-height: 1;
+  transition: all 0.3s;
+}
+.modal__close:hover { border-color: var(--gold); color: var(--gold); transform: rotate(90deg); }
+
+.success { text-align: center; }
+.success__icon {
+  width: 88px; height: 88px; border-radius: 50%; margin: 0 auto 22px;
+  display: grid; place-items: center; border: 2px solid var(--gold); color: var(--gold);
+}
+.success__icon svg { width: 40px; height: 40px; stroke-dasharray: 60; stroke-dashoffset: 60; }
+.modal.is-open .success__icon svg { animation: draw 0.7s 0.25s var(--ease) forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.success p { color: var(--muted); }
+.success__details {
+  text-align: left; margin: 22px 0; padding: 18px 20px; border-radius: 10px; background: var(--bg-3);
+  display: grid; gap: 6px; font-size: 0.92rem;
+}
+.success__details div { display: flex; justify-content: space-between; gap: 16px; }
+.success__details span { color: var(--muted); }
+
+/* Лайтбокс */
+.lightbox { position: fixed; inset: 0; z-index: 110; background: rgba(5, 4, 3, 0.95); display: grid; place-items: center; opacity: 0; visibility: hidden; transition: opacity 0.35s, visibility 0.35s; }
+.lightbox.is-open { opacity: 1; visibility: visible; }
+.lightbox figure { margin: 0; max-width: 90vw; text-align: center; }
+.lightbox img { max-width: 90vw; max-height: 80vh; border-radius: 10px; box-shadow: var(--shadow); transform: scale(0.94); transition: transform 0.4s var(--ease); }
+.lightbox.is-open img { transform: none; }
+.lightbox figcaption { margin-top: 16px; font-family: var(--serif); font-size: 1.3rem; color: var(--cream); }
+.lightbox figcaption small { display: block; font-family: var(--sans); font-size: 0.8rem; color: var(--muted); }
+.lightbox__btn {
+  position: absolute; width: 54px; height: 54px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(15, 13, 11, 0.6); color: var(--cream); font-size: 1.5rem; display: grid; place-items: center; transition: all 0.3s;
+}
+.lightbox__btn:hover { border-color: var(--gold); color: var(--gold); }
+.lightbox__close { top: 20px; right: 20px; }
+.lightbox__prev { left: 20px; top: 50%; transform: translateY(-50%); }
+.lightbox__next { right: 20px; top: 50%; transform: translateY(-50%); }
+
+/* Уведомления */
+.toasts { position: fixed; right: 20px; bottom: 20px; z-index: 120; display: grid; gap: 10px; }
+.toast {
+  display: flex; align-items: center; gap: 12px; min-width: 260px; max-width: 360px;
+  padding: 14px 18px; border-radius: 12px; background: var(--bg-3); border: 1px solid var(--line);
+  border-left: 3px solid var(--gold); box-shadow: var(--shadow); font-size: 0.92rem;
+  animation: toastIn 0.4s var(--ease);
+}
+.toast.is-hiding { animation: toastOut 0.3s forwards; }
+.toast img { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; }
+.toast b { color: var(--cream); }
+@keyframes toastIn { from { opacity: 0; transform: translateY(20px); } }
+@keyframes toastOut { to { opacity: 0; transform: translateX(40px); } }
+
+/* Плавное появление при прокрутке */
+.reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.9s var(--ease), transform 0.9s var(--ease); }
+.reveal.is-visible { opacity: 1; transform: none; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } }
+
+/* Заглушка на случай, если фото не загрузилось */
+img.img-fallback {
+  object-fit: cover;
+  background: linear-gradient(135deg, #2a241e, #3b3128 50%, #2a241e);
+}
+
+.demo-banner { font-size: 0.78rem; text-align: center; padding: 6px; background: rgba(201, 166, 107, 0.1); color: var(--muted); }
+
+/* ---------- Адаптивность ---------- */
+@media (max-width: 1280px) {
+  .logo__text small { display: none; }
+  .nav a { padding: 8px 9px; font-size: 0.88rem; }
+  .header__inner { gap: 18px; }
+}
+
+@media (max-width: 1100px) {
+  .grid--4 { grid-template-columns: repeat(2, 1fr); }
+  .footer__grid { grid-template-columns: 1fr 1fr; }
+  .cart-layout { grid-template-columns: 1fr; }
+  .summary { position: static; }
+}
+
+@media (max-width: 980px) {
+  .nav {
+    position: fixed; inset: var(--header-h) 0 0; flex-direction: column; gap: 0;
+    background: rgba(15, 13, 11, 0.98); padding: 20px 6%;
+    transform: translateX(100%); transition: transform 0.45s var(--ease);
+    overflow-y: auto;
+  }
+  body.menu-open .nav { transform: none; }
+  .nav a { font-family: var(--serif); font-size: 1.8rem; padding: 14px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+  .nav a::after { display: none; }
+  .burger { display: block; }
+  .header__actions .btn { display: none; }
+  .header__actions { margin-left: auto; }
+  .grid--3 { grid-template-columns: repeat(2, 1fr); }
+  .about, .contact-grid, .booking-layout { grid-template-columns: 1fr; }
+  .about__media { max-width: 560px; margin-bottom: 40px; }
+  .service { grid-template-columns: 1fr; }
+  .service:nth-child(even) .service__img { order: 0; }
+  .service__img { min-height: 260px; }
+}
+
+@media (max-width: 640px) {
+  :root { --header-h: 66px; }
+  body { font-size: 15px; }
+  .logo__text small { display: none; }
+  .logo__mark { width: 36px; height: 36px; font-size: 1.2rem; }
+  .header__inner { gap: 12px; }
+  .header__actions { gap: 8px; }
+  .lang__btn { height: 42px; padding: 0 11px; }
+  .cart-btn, .burger { width: 42px; height: 42px; }
+  .grid--3, .grid--4 { grid-template-columns: 1fr; }
+  .form-row, .form-row--3 { grid-template-columns: 1fr; }
+  .hero__meta { gap: 24px; }
+  .hero__actions .btn { flex: 1; }
+  .mosaic { grid-template-columns: 1fr 1fr; grid-template-rows: 200px 140px 140px; }
+  .mosaic__item:first-child { grid-column: span 2; grid-row: auto; }
+  .mosaic__item:last-child { grid-column: auto; }
+  .about__media .about__small { right: -8px; bottom: -30px; }
+  .about__badge { left: -8px; }
+  .cart-item { grid-template-columns: 80px 1fr; }
+  .cart-item img { width: 80px; height: 70px; }
+  .cart-item__right { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; }
+  .footer__grid { grid-template-columns: 1fr; }
+  .menu-count { margin-left: 0; width: 100%; }
+  .search { flex: 1 1 100%; }
+  .menu-toolbar { position: static; }
+  .toasts { left: 12px; right: 12px; bottom: 12px; }
+  .toast { max-width: none; }
+  .lightbox__prev, .lightbox__next { top: auto; bottom: 20px; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  .reveal { opacity: 1; transform: none; }
+}
+
+  </style>
+</head>
+<body class="has-hero">
+
+<!-- ================= Аурум — ресторан авторской кухни ================= -->
+<main class="view" data-view="home" hidden>
+<!-- Главный экран -->
+  <section class="hero">
+    <div class="hero__bg" style="background-image:url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1920&q=75')"></div>
+    <div class="container hero__content">
+      <span class="eyebrow">С 2012 года · Москва</span>
+      <h1 data-i18n-html>Вкус, который<br>хочется <em class="gold">помнить</em></h1>
+      <p>Авторская кухня из сезонных фермерских продуктов, винная карта на 200 позиций и уютная атмосфера для особенных вечеров.</p>
+      <div class="hero__actions">
+        <a href="#booking" class="btn">Забронировать столик</a>
+        <a href="#menu" class="btn btn--ghost">Посмотреть меню</a>
+      </div>
+      <div class="hero__meta">
+        <div>12<span>лет традиций</span></div>
+        <div>4.9<span>рейтинг гостей</span></div>
+        <div>120<span>мест в зале</span></div>
+      </div>
+    </div>
+    <a href="#home/about" class="scroll-hint" aria-label="Прокрутить вниз"></a>
+  </section>
+
+  <!-- О ресторане -->
+  <section class="section" id="about">
+    <div class="container about">
+      <div class="about__media reveal">
+        <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=900&q=75" alt="Зал ресторана Аурум">
+        <img class="about__small" src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=600&q=75" alt="Авторское блюдо">
+        <div class="about__badge"><b>12</b><span>лет с вами</span></div>
+      </div>
+      <div class="reveal">
+        <span class="eyebrow">О ресторане</span>
+        <h2>Место, где встречаются традиции и смелые идеи</h2>
+        <p class="muted">«Аурум» — это ресторан авторской европейской кухни в историческом центре города. Наш шеф-повар Артём Волков переосмысливает классические рецепты, используя только сезонные продукты от проверенных фермеров.</p>
+        <p class="muted">Мы создаём пространство для романтических ужинов, деловых встреч и больших праздников. Каждое блюдо готовится с вниманием к деталям, а каждый гость — с особой заботой.</p>
+        <p class="signature">Артём Волков, шеф-повар</p>
+        <a href="#services" class="link-arrow" style="margin-top:12px">Наши услуги →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Популярные блюда -->
+  <section class="section section--alt">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Выбор гостей</span>
+        <h2>Популярные блюда</h2>
+        <p>Блюда, ради которых к нам возвращаются снова и снова. Добавьте их в корзину прямо отсюда.</p>
+      </div>
+      <div class="grid grid--3" id="popular"></div>
+      <div style="text-align:center;margin-top:48px">
+        <a href="#menu" class="btn btn--ghost">Всё меню</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Преимущества -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Почему мы</span>
+        <h2>Преимущества ресторана</h2>
+      </div>
+      <div class="grid grid--4" id="advantages"></div>
+    </div>
+  </section>
+
+  <!-- Интерьер -->
+  <section class="section section--alt">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Атмосфера</span>
+        <h2>Наш интерьер</h2>
+        <p>Тёплый свет, натуральное дерево и мягкие кресла. Нажмите на фото, чтобы увеличить.</p>
+      </div>
+      <div class="mosaic reveal" id="interior"></div>
+      <div style="text-align:center;margin-top:40px">
+        <a href="#gallery" class="link-arrow">Открыть галерею →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Отзывы -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Отзывы</span>
+        <h2>Что говорят гости</h2>
+      </div>
+      <div class="grid grid--3" id="reviews"></div>
+    </div>
+  </section>
+
+  <!-- Призыв к действию -->
+  <section class="section section--alt">
+    <div class="container">
+      <div class="cta reveal">
+        <div class="cta__bg" style="background-image:url('https://images.unsplash.com/photo-1424847651672-bf20a4b0982b?auto=format&fit=crop&w=1600&q=70')"></div>
+        <span class="eyebrow">Ждём вас</span>
+        <h2>Забронируйте столик на вечер</h2>
+        <p>Подтвердим бронь в течение 15 минут. Для компаний от 10 человек подготовим специальное банкетное меню.</p>
+        <div class="hero__actions" style="justify-content:center;margin-top:0">
+          <a href="#booking" class="btn">Забронировать столик</a>
+          <a href="#services" class="btn btn--ghost">Банкеты и события</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Контакты -->
+  <section class="section" id="home-contacts">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Контакты</span>
+        <h2>Как нас найти</h2>
+      </div>
+      <div class="contact-grid" id="homeContacts"></div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= Меню — Аурум ================= -->
+<main class="view" data-view="menu" hidden>
+<section class="page-hero">
+    <div class="page-hero__bg" style="background-image:url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1800&q=70')"></div>
+    <div class="container">
+      <div class="breadcrumbs"><a href="#home">Главная</a> / Меню</div>
+      <h1>Меню</h1>
+      <p>Сезонные блюда от шеф-повара. Выберите категорию, найдите любимое блюдо и добавьте его в корзину.</p>
+    </div>
+  </section>
+
+  <div class="menu-toolbar">
+    <div class="container">
+      <div class="menu-toolbar__row">
+        <div class="chips" id="chips" role="tablist" aria-label="Категории блюд"></div>
+        <label class="search">
+          <span class="visually-hidden" hidden>Поиск</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" id="search" placeholder="Поиск блюд…" autocomplete="off">
+        </label>
+      </div>
+      <div class="menu-filters">
+        <label><input type="checkbox" id="fVeg"> Вегетарианское</label>
+        <label><input type="checkbox" id="fLight"> Лёгкое</label>
+        <label><input type="checkbox" id="fNoSpicy"> Без острого</label>
+        <select id="sort" aria-label="Сортировка">
+          <option value="default">По умолчанию</option>
+          <option value="price-asc">Сначала дешевле</option>
+          <option value="price-desc">Сначала дороже</option>
+          <option value="name">По названию</option>
+        </select>
+        <span class="menu-count" id="count"></span>
+      </div>
+    </div>
+  </div>
+
+  <section class="section" style="padding-top:48px">
+    <div class="container">
+      <div class="grid grid--3" id="menuGrid"></div>
+      <div class="empty" id="empty" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <h3>Ничего не найдено</h3>
+        <p>Попробуйте изменить запрос или сбросить фильтры.</p>
+        <button class="btn btn--ghost" id="reset">Сбросить фильтры</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= Корзина — Аурум ================= -->
+<main class="view" data-view="cart" hidden>
+<section class="page-hero">
+    <div class="page-hero__bg" style="background-image:url('https://images.unsplash.com/photo-1606787366850-de6330128bfc?auto=format&fit=crop&w=1800&q=70')"></div>
+    <div class="container">
+      <div class="breadcrumbs"><a href="#home">Главная</a> / <a href="#menu">Меню</a> / Корзина</div>
+      <h1>Ваш заказ</h1>
+      <p>Проверьте блюда, измените количество и оформите демонстрационный заказ.</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:56px">
+    <div class="container">
+      <div class="cart-layout" id="cartLayout">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap">
+            <h2 style="margin:0;font-size:2rem">Блюда <span class="muted" id="itemsCount" style="font-size:1.2rem"></span></h2>
+            <button class="btn btn--ghost btn--sm" id="clearCart">Очистить корзину</button>
+          </div>
+          <div class="cart-list" id="cartList"></div>
+          <a href="#menu" class="link-arrow" style="margin-top:24px">← Продолжить выбор</a>
+        </div>
+
+        <aside class="summary">
+          <h3 style="margin-bottom:16px">Оформление заказа</h3>
+          <form class="form" id="orderForm" novalidate autocomplete="off">
+            <div class="field">
+              <label>Способ получения</label>
+              <div class="radio-group">
+                <label><input type="radio" name="type" value="delivery" checked> Доставка</label>
+                <label><input type="radio" name="type" value="pickup"> Самовывоз</label>
+              </div>
+            </div>
+            <div class="field">
+              <label for="oName">Имя <span class="req">*</span></label>
+              <input id="oName" name="name" placeholder="Как к вам обращаться" data-validate="required name" autocomplete="name">
+            </div>
+            <div class="field">
+              <label for="oPhone">Телефон <span class="req">*</span></label>
+              <input id="oPhone" name="phone" type="tel" placeholder="+7 (900) 000-00-00" data-validate="required phone" autocomplete="tel">
+            </div>
+            <div class="field" id="addressField">
+              <label for="oAddress">Адрес доставки <span class="req">*</span></label>
+              <input id="oAddress" name="address" placeholder="Улица, дом, квартира" data-validate="required" autocomplete="street-address">
+            </div>
+            <div class="field">
+              <label for="oComment">Комментарий к заказу</label>
+              <textarea id="oComment" name="comment" rows="2" style="min-height:70px" placeholder="Например: без лука, приборы на 2 персоны"></textarea>
+            </div>
+
+            <div>
+              <div class="summary__row"><span>Блюда</span><b id="sSubtotal">0 ₽</b></div>
+              <div class="summary__row"><span>Сервисный сбор</span><b id="sService">0 ₽</b></div>
+              <div class="summary__row" id="deliveryRow"><span>Доставка</span><b id="sDelivery">0 ₽</b></div>
+              <div id="freeHint">
+                <p class="promo-hint" id="freeText"></p>
+                <div class="progress"><i id="freeBar" style="width:0"></i></div>
+              </div>
+              <div class="summary__row summary__total"><span>Итого</span><b id="sTotal">0 ₽</b></div>
+            </div>
+            <button type="submit" class="btn btn--block" id="submitOrder">Подтвердить заказ</button>
+            <p class="form-note">Это демонстрационный заказ: оплата не производится, данные никуда не отправляются.</p>
+          </form>
+        </aside>
+      </div>
+
+      <div class="empty" id="cartEmpty" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6 5 3H2"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg>
+        <h3>Корзина пока пуста</h3>
+        <p>Загляните в меню — там много вкусного.</p>
+        <a href="#menu" class="btn">Перейти в меню</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= Бронирование столика — Аурум ================= -->
+<main class="view" data-view="booking" hidden>
+<section class="page-hero">
+    <div class="page-hero__bg" style="background-image:url('https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=1800&q=70')"></div>
+    <div class="container">
+      <div class="breadcrumbs"><a href="#home">Главная</a> / Бронирование</div>
+      <h1>Бронирование столика</h1>
+      <p>Выберите дату, время и количество гостей — мы подготовим для вас лучший столик.</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:56px">
+    <div class="container booking-layout">
+      <form class="card form" id="bookingForm" novalidate>
+        <h2 style="font-size:2rem;margin-bottom:0">Ваша бронь</h2>
+        <p class="muted" style="margin:0">Поля, отмеченные <span class="gold">*</span>, обязательны для заполнения.</p>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="bDate">Дата <span class="req">*</span></label>
+            <input type="date" id="bDate" name="date" data-validate="required">
+          </div>
+          <div class="field">
+            <label for="bZone">Зона</label>
+            <select id="bZone" name="zone">
+              <option>Основной зал</option>
+              <option>У окна</option>
+              <option>Летняя веранда</option>
+              <option>Барная стойка</option>
+              <option>VIP-зал (до 12 гостей)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Время <span class="req">*</span></label>
+          <div class="time-slots" id="timeSlots"></div>
+          <input type="hidden" name="time" id="bTime" data-validate="required">
+        </div>
+
+        <div class="field">
+          <label>Количество гостей <span class="req">*</span></label>
+          <div class="guests" id="guests"></div>
+          <input type="hidden" name="guests" id="bGuests" value="2" data-validate="required">
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="bName">Имя <span class="req">*</span></label>
+            <input id="bName" name="name" placeholder="Ваше имя" data-validate="required name" autocomplete="name">
+          </div>
+          <div class="field">
+            <label for="bPhone">Телефон <span class="req">*</span></label>
+            <input id="bPhone" name="phone" type="tel" placeholder="+7 (900) 000-00-00" data-validate="required phone" autocomplete="tel">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="bWishes">Дополнительные пожелания</label>
+          <textarea id="bWishes" name="wishes" placeholder="Например: отмечаем годовщину, нужен детский стульчик, аллергия на орехи…"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn--block" id="bSubmit">Забронировать</button>
+        <p class="form-note">Демонстрационная форма: заявка не отправляется на сервер.</p>
+      </form>
+
+      <aside class="booking-aside">
+        <img src="https://images.unsplash.com/photo-1550966871-3ed3cdb5ed0c?auto=format&fit=crop&w=900&q=75" alt="Сервированный стол">
+        <h3>Хорошо знать</h3>
+        <ul>
+          <li>Бронь сохраняется 20 минут после указанного времени.</li>
+          <li>Для компаний от 10 человек предложим банкетное меню.</li>
+          <li>По пятницам и субботам с 20:00 — живая музыка.</li>
+          <li>Отменить или перенести бронь можно по телефону <a class="gold" href="tel:+74951234567">+7 (495) 123-45-67</a>.</li>
+        </ul>
+        <div class="card" style="margin-top:28px;padding:24px">
+          <h4 style="font-family:var(--sans);font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)">Большой праздник?</h4>
+          <p class="muted" style="margin-bottom:14px">Свадьбы, дни рождения и корпоративы — в разделе услуг.</p>
+          <a href="#services" class="link-arrow">Банкеты и мероприятия →</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<!-- ================= Банкеты и мероприятия — Аурум ================= -->
+<main class="view" data-view="services" hidden>
+<section class="page-hero">
+    <div class="page-hero__bg" style="background-image:url('https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?auto=format&fit=crop&w=1800&q=70')"></div>
+    <div class="container">
+      <div class="breadcrumbs"><a href="#home">Главная</a> / Услуги</div>
+      <h1>Дополнительные услуги</h1>
+      <p>Организуем праздник любого масштаба: от уютного семейного ужина до свадьбы на 120 гостей.</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:56px">
+    <div class="container" id="servicesList"></div>
+  </section>
+
+  <section class="section section--alt">
+    <div class="container">
+      <div class="cta reveal">
+        <div class="cta__bg" style="background-image:url('https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1600&q=70')"></div>
+        <span class="eyebrow">Индивидуальный подход</span>
+        <h2>Не нашли подходящий формат?</h2>
+        <p>Расскажите о своей идее — наш менеджер мероприятий предложит решение под ваш бюджет.</p>
+        <button class="btn" data-request="other">Оставить заявку</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= Галерея — Аурум ================= -->
+<main class="view" data-view="gallery" hidden>
+<section class="page-hero">
+    <div class="page-hero__bg" style="background-image:url('https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=1800&q=70')"></div>
+    <div class="container">
+      <div class="breadcrumbs"><a href="#home">Главная</a> / Галерея</div>
+      <h1>Галерея</h1>
+      <p>Интерьер, блюда, напитки и праздники в «Ауруме». Нажмите на фотографию, чтобы увеличить её.</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:56px">
+    <div class="container">
+      <div class="gallery-filter" id="galleryFilter">
+        <button class="chip is-active" data-cat="all">Все фото</button>
+        <button class="chip" data-cat="interior">Интерьер</button>
+        <button class="chip" data-cat="food">Блюда</button>
+        <button class="chip" data-cat="drinks">Напитки</button>
+        <button class="chip" data-cat="events">Мероприятия</button>
+      </div>
+      <div class="gallery" id="gallery"></div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= Контакты — Аурум ================= -->
+<main class="view" data-view="contacts" hidden>
+<section class="page-hero">
+    <div class="page-hero__bg" style="background-image:url('https://images.unsplash.com/photo-1466978913421-dad2ebd01d17?auto=format&fit=crop&w=1800&q=70')"></div>
+    <div class="container">
+      <div class="breadcrumbs"><a href="#home">Главная</a> / Контакты</div>
+      <h1>Контакты</h1>
+      <p>Будем рады видеть вас в гостях. Звоните, пишите или просто приходите.</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:56px">
+    <div class="container contact-grid" id="contactBlock"></div>
+  </section>
+
+  <section class="section section--alt">
+    <div class="container" style="max-width:760px">
+      <div class="section-head reveal" style="margin-bottom:36px">
+        <span class="eyebrow">Обратная связь</span>
+        <h2>Напишите нам</h2>
+        <p>Вопросы, отзывы и предложения — ответим в течение рабочего дня.</p>
+      </div>
+      <form class="card form reveal" id="feedbackForm" novalidate>
+        <div class="form-row">
+          <div class="field">
+            <label for="fName">Имя <span class="req">*</span></label>
+            <input id="fName" name="name" data-validate="required name" placeholder="Ваше имя">
+          </div>
+          <div class="field">
+            <label for="fEmail">E-mail <span class="req">*</span></label>
+            <input id="fEmail" name="email" type="email" data-validate="required email" placeholder="example@mail.ru">
+          </div>
+        </div>
+        <div class="field">
+          <label for="fMsg">Сообщение <span class="req">*</span></label>
+          <textarea id="fMsg" name="message" data-validate="required" placeholder="Ваше сообщение"></textarea>
+        </div>
+        <button class="btn btn--block" type="submit">Отправить сообщение</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+
+<script>
+/* ===== Демонстрационные данные ===== */
+/* =========================================================
+   Демонстрационные данные ресторана «Аурум»
+   Все данные вымышленные и используются только для учебного проекта.
+   ========================================================= */
+
+const IMG = (id, w = 900) =>
+  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=75`;
+
+const RESTAURANT = {
+  name: "Аурум",
+  tagline: "Ресторан авторской кухни",
+  address: "г. Москва, ул. Пречистенка, 17",
+  phone: "+7 (495) 123-45-67",
+  phoneHref: "+74951234567",
+  email: "hello@aurum-demo.ru",
+  hours: [
+    ["Понедельник — Четверг", "12:00 — 23:00"],
+    ["Пятница — Суббота", "12:00 — 01:00"],
+    ["Воскресенье", "12:00 — 22:00"],
+  ],
+  socials: [
+    { name: "Instagram", icon: "ig", url: "https://instagram.com" },
+    { name: "Telegram", icon: "tg", url: "https://t.me" },
+    { name: "ВКонтакте", icon: "vk", url: "https://vk.com" },
+    { name: "YouTube", icon: "yt", url: "https://youtube.com" },
+  ],
+  map: { lat: 55.7423, lon: 37.5965 },
+};
+
+const CATEGORIES = [
+  { id: "all", name: "Все блюда" },
+  { id: "starters", name: "Закуски" },
+  { id: "salads", name: "Салаты" },
+  { id: "soups", name: "Супы" },
+  { id: "mains", name: "Горячее" },
+  { id: "pasta", name: "Паста и ризотто" },
+  { id: "desserts", name: "Десерты" },
+  { id: "drinks", name: "Напитки" },
+];
+
+const DISHES = [
+  // Закуски
+  { id: 1, cat: "starters", name: "Тартар из говядины", desc: "Мраморная говядина, каперсы, шалот, желток перепелиного яйца, хрустящие тосты.", price: 890, weight: "180 г", img: IMG("1546069901-ba9599a7e63c"), tags: ["хит"], popular: true },
+  { id: 2, cat: "starters", name: "Брускетты с томатами", desc: "Чиабатта на гриле, томаты черри, базилик, оливковое масло и бальзамик.", price: 490, weight: "220 г", img: IMG("1572695157366-5e585ab2b69f"), tags: ["вегетарианское"] },
+  { id: 3, cat: "starters", name: "Ассорти сыров", desc: "Пять видов сыра, мёд, грецкий орех, виноград и домашний джем из инжира.", price: 1290, weight: "300 г", img: IMG("1452195100486-9cc805987862"), tags: ["вегетарианское"] },
+  { id: 4, cat: "starters", name: "Роллы с лососем", desc: "Слабосолёный лосось, сливочный сыр, огурец, икра тобико.", price: 790, weight: "240 г", img: IMG("1579584425555-c3ce17fd4351"), tags: [] },
+
+  // Салаты
+  { id: 5, cat: "salads", name: "Цезарь с курицей", desc: "Романо, филе цыплёнка на гриле, пармезан, гренки и фирменный соус.", price: 650, weight: "260 г", img: IMG("1550304943-4f24f54ddde9"), tags: ["хит"], popular: true },
+  { id: 6, cat: "salads", name: "Боул с киноа и авокадо", desc: "Киноа, авокадо, нут, томаты, шпинат и лаймовая заправка.", price: 590, weight: "320 г", img: IMG("1512621776951-a57141f2eefd"), tags: ["вегетарианское", "лёгкое"] },
+  { id: 7, cat: "salads", name: "Греческий салат", desc: "Свежие овощи, фета, оливки каламата, орегано и оливковое масло.", price: 520, weight: "280 г", img: IMG("1540189549336-e6e99c3679fe"), tags: ["вегетарианское"] },
+
+  // Супы
+  { id: 8, cat: "soups", name: "Томатный суп с базиликом", desc: "Запечённые томаты, сливки, свежий базилик и тост с чесноком.", price: 450, weight: "300 мл", img: IMG("1547592180-85f173990554"), tags: ["вегетарианское"] },
+  { id: 9, cat: "soups", name: "Тыквенный крем-суп", desc: "Печёная тыква, кокосовое молоко, тыквенные семечки и имбирь.", price: 420, weight: "300 мл", img: IMG("1476718406336-bb5a9690ee2a"), tags: ["вегетарианское", "лёгкое"] },
+  { id: 10, cat: "soups", name: "Рамен с говядиной", desc: "Насыщенный бульон, лапша, томлёная говядина, яйцо, зелёный лук.", price: 690, weight: "450 мл", img: IMG("1569718212165-3a8278d5f624"), tags: ["острое"] },
+
+  // Горячее
+  { id: 11, cat: "mains", name: "Стейк рибай", desc: "Мраморная говядина зернового откорма, соус демиглас и печёный картофель.", price: 2490, weight: "350 г", img: IMG("1600891964092-4316c288032e"), tags: ["хит"], popular: true },
+  { id: 12, cat: "mains", name: "Лосось на гриле", desc: "Филе лосося, спаржа, картофельное пюре и соус бёр-блан.", price: 1390, weight: "320 г", img: IMG("1467003909585-2f8a72700288"), tags: [], popular: true },
+  { id: 13, cat: "mains", name: "Свиные рёбра BBQ", desc: "Рёбра томлёные 12 часов, домашний соус барбекю, салат коул-слоу.", price: 1190, weight: "450 г", img: IMG("1544025162-d76694265947"), tags: ["острое"] },
+  { id: 14, cat: "mains", name: "Бургер «Аурум»", desc: "Котлета из говядины, чеддер, бекон, карамелизированный лук, картофель фри.", price: 790, weight: "420 г", img: IMG("1568901346375-23c9450c58cd"), tags: ["хит"] },
+  { id: 15, cat: "mains", name: "Пицца Маргарита", desc: "Тесто на закваске, томаты сан-марцано, моцарелла фиор ди латте, базилик.", price: 690, weight: "450 г", img: IMG("1574071318508-1cdbab80d002"), tags: ["вегетарианское"] },
+
+  // Паста
+  { id: 16, cat: "pasta", name: "Карбонара", desc: "Спагетти, гуанчиале, желток, пекорино романо и чёрный перец.", price: 720, weight: "300 г", img: IMG("1612874742237-6526221588e3"), tags: ["хит"], popular: true },
+  { id: 17, cat: "pasta", name: "Паста с морепродуктами", desc: "Лингвини, креветки, мидии, кальмар, томатный соус и чили.", price: 990, weight: "340 г", img: IMG("1563379926898-05f4575a45d8"), tags: ["острое"] },
+  { id: 18, cat: "pasta", name: "Ризотто с белыми грибами", desc: "Рис арборио, белые грибы, пармезан, трюфельное масло.", price: 850, weight: "300 г", img: IMG("1476124369491-e7addf5db371"), tags: ["вегетарианское"] },
+
+  // Десерты
+  { id: 19, cat: "desserts", name: "Тирамису", desc: "Классический рецепт: маскарпоне, савоярди, эспрессо и какао.", price: 450, weight: "160 г", img: IMG("1571877227200-a0d98ea607e9"), tags: ["хит"], popular: true },
+  { id: 20, cat: "desserts", name: "Чизкейк Нью-Йорк", desc: "Нежный сливочный чизкейк с ягодным соусом.", price: 420, weight: "150 г", img: IMG("1533134242443-d4fd215305ad"), tags: [] },
+  { id: 21, cat: "desserts", name: "Шоколадный фондан", desc: "Тёплый шоколадный кекс с жидкой серединкой и шариком ванильного мороженого.", price: 490, weight: "180 г", img: IMG("1606313564200-e75d5e30476c"), tags: [] },
+  { id: 22, cat: "desserts", name: "Ягодная панна-котта", desc: "Сливочная панна-котта, свежие ягоды и мята.", price: 390, weight: "150 г", img: IMG("1488477181946-6428a0291777"), tags: ["лёгкое"] },
+
+  // Напитки
+  { id: 23, cat: "drinks", name: "Лимонад «Маракуйя-мята»", desc: "Домашний лимонад из пюре маракуйи, свежей мяты и содовой.", price: 350, weight: "400 мл", img: IMG("1556679343-c7306c1976bc"), tags: ["безалкогольное"] },
+  { id: 24, cat: "drinks", name: "Капучино", desc: "Двойной эспрессо из зёрен свежей обжарки и бархатное молоко.", price: 250, weight: "250 мл", img: IMG("1495474472287-4d71bcdd2085"), tags: ["безалкогольное"] },
+  { id: 25, cat: "drinks", name: "Апельсиновый фреш", desc: "Свежевыжатый сок из спелых апельсинов.", price: 390, weight: "300 мл", img: IMG("1600271886742-f049cd451bba"), tags: ["безалкогольное"] },
+  { id: 26, cat: "drinks", name: "Ягодный смузи", desc: "Клубника, черника, банан и греческий йогурт.", price: 420, weight: "350 мл", img: IMG("1553530666-ba11a7da3888"), tags: ["безалкогольное", "лёгкое"] },
+];
+
+const ADVANTAGES = [
+  { icon: "chef", title: "Шеф-повар с мишленовским опытом", text: "Авторские блюда из сезонных продуктов, которые меняются каждый месяц." },
+  { icon: "leaf", title: "Фермерские продукты", text: "Работаем напрямую с фермерами: овощи, мясо и сыры приезжают каждое утро." },
+  { icon: "wine", title: "Винная карта на 200 позиций", text: "Сомелье подберёт идеальную пару к каждому блюду." },
+  { icon: "music", title: "Живая музыка", text: "Джаз и акустика по пятницам и субботам с 20:00." },
+];
+
+const SERVICES = [
+  { id: "birthday", title: "Дни рождения", img: IMG("1530103862676-de8c9debad1d"), short: "Праздник, который запомнится: торт от кондитера, украшение зала и комплимент имениннику.", details: ["Банкетное меню от 3 500 ₽ на гостя", "Авторский торт по вашему эскизу", "Оформление зала шарами и цветами", "Ведущий и музыкальная программа — по запросу"] },
+  { id: "wedding", title: "Свадебные банкеты", img: IMG("1519741497674-611481863552"), short: "Зал до 120 гостей, свадебный координатор и меню, составленное вместе с шефом.", details: ["Банкет до 120 гостей", "Персональный свадебный координатор", "Дегустация меню для пары", "Флористика и декор под ключ"] },
+  { id: "corporate", title: "Корпоративные мероприятия", img: IMG("1511795409834-ef04bbd61622"), short: "Новогодние вечеринки, деловые ужины, презентации и тимбилдинги.", details: ["Фуршет или банкет до 150 человек", "Проектор, экран и звук", "Безналичный расчёт и закрывающие документы", "Кулинарные мастер-классы для команды"] },
+  { id: "vip", title: "VIP-зал", img: IMG("1414235077428-338989a2e8c0"), short: "Отдельный зал на 12 персон с камином, персональным официантом и сомелье.", details: ["Вместимость до 12 гостей", "Персональный официант и сомелье", "Камин и отдельная аудиосистема", "Индивидуальное дегустационное меню"] },
+  { id: "family", title: "Семейные торжества", img: IMG("1528605248644-14dd04022da1"), short: "Юбилеи, крестины и семейные ужины с детским меню и аниматором.", details: ["Детское меню и детские стульчики", "Аниматор для детей — по запросу", "Тихий зал на 40 гостей", "Скидка 10% на семейные праздники в будни"] },
+];
+
+const GALLERY = [
+  { cat: "interior", title: "Главный зал", img: IMG("1517248135467-4c7edcad34c4", 1400) },
+  { cat: "food", title: "Авторская подача", img: IMG("1414235077428-338989a2e8c0", 1400) },
+  { cat: "drinks", title: "Коктейльная карта", img: IMG("1514362545857-3bc16c4c7d1b", 1400) },
+  { cat: "interior", title: "Вечерняя атмосфера", img: IMG("1555396273-367ea4eb4db5", 1400) },
+  { cat: "events", title: "Праздничный вечер", img: IMG("1511795409834-ef04bbd61622", 1400) },
+  { cat: "food", title: "Стейк рибай", img: IMG("1600891964092-4316c288032e", 1400) },
+  { cat: "drinks", title: "Винная карта", img: IMG("1510812431401-41d2bd2722f3", 1400) },
+  { cat: "interior", title: "Барная стойка", img: IMG("1514933651103-005eec06c04b", 1400) },
+  { cat: "food", title: "Паста ручной работы", img: IMG("1621996346565-e3dbc646d9a9", 1400) },
+  { cat: "events", title: "Свадебный банкет", img: IMG("1519741497674-611481863552", 1400) },
+  { cat: "drinks", title: "Авторские коктейли", img: IMG("1551538827-9c037cb4f32a", 1400) },
+  { cat: "interior", title: "Летняя веранда", img: IMG("1559339352-11d035aa65de", 1400) },
+  { cat: "food", title: "Десерты", img: IMG("1565958011703-44f9829ba187", 1400) },
+  { cat: "events", title: "День рождения", img: IMG("1530103862676-de8c9debad1d", 1400) },
+  { cat: "drinks", title: "Кофе", img: IMG("1495474472287-4d71bcdd2085", 1400) },
+  { cat: "interior", title: "Зал у окна", img: IMG("1552566626-52f8b828add9", 1400) },
+];
+
+const INTERIOR = [
+  IMG("1517248135467-4c7edcad34c4", 1200),
+  IMG("1555396273-367ea4eb4db5", 900),
+  IMG("1514933651103-005eec06c04b", 900),
+  IMG("1559339352-11d035aa65de", 900),
+];
+
+const REVIEWS = [
+  { name: "Анна К.", text: "Лучший тартар в городе и потрясающий сервис. Отмечали годовщину — нам подарили десерт!", stars: 5 },
+  { name: "Дмитрий С.", text: "Проводили корпоратив на 40 человек. Всё организовано идеально, коллеги в восторге.", stars: 5 },
+  { name: "Мария Л.", text: "Уютная атмосфера, живая музыка и очень вкусная паста. Обязательно вернёмся.", stars: 5 },
+];
+
+</script>
+
+<script>
+/* ===== Словарь переводов ===== */
+/* Ключ — исходный русский текст, значение — перевод */
+const I18N = {
+  en: {
+    "Аурум": "Aurum",
+    "Ресторан авторской кухни": "Signature cuisine restaurant",
+    "Аурум — на главную": "Aurum — home",
+    "Аурум — ресторан авторской кухни": "Aurum — signature cuisine restaurant",
+    "Меню — Аурум": "Menu — Aurum",
+    "Корзина — Аурум": "Cart — Aurum",
+    "Бронирование столика — Аурум": "Table reservation — Aurum",
+    "Банкеты и мероприятия — Аурум": "Banquets & events — Aurum",
+    "Галерея — Аурум": "Gallery — Aurum",
+    "Контакты — Аурум": "Contacts — Aurum",
+    "Главная": "Home",
+    "Меню": "Menu",
+    "Бронирование": "Reservations",
+    "Услуги": "Services",
+    "Галерея": "Gallery",
+    "Контакты": "Contacts",
+    "Корзина": "Cart",
+    "Забронировать": "Book a table",
+    "Открыть меню": "Open menu",
+    "/ Меню": "/ Menu",
+    "/ Корзина": "/ Cart",
+    "/ Бронирование": "/ Reservations",
+    "/ Услуги": "/ Services",
+    "/ Галерея": "/ Gallery",
+    "/ Контакты": "/ Contacts",
+    "Навигация": "Navigation",
+    "Часы работы": "Opening hours",
+    "Авторская кухня, фермерские продукты и тёплая атмосфера в самом сердце города.": "Signature cuisine, farm produce and a warm atmosphere in the very heart of the city.",
+    "Демонстрационный учебный проект.": "Demo student project.",
+    "Все данные, цены и заказы — вымышленные.": "All data, prices and orders are fictional.",
+    "Закрыть": "Close",
+    "Отлично": "Great",
+    "Отмена": "Cancel",
+    "Предыдущее фото": "Previous photo",
+    "Следующее фото": "Next photo",
+    "Увеличить": "Increase",
+    "Уменьшить": "Decrease",
+    "Удалить": "Remove",
+    "В корзину": "Add to cart",
+    "добавлено в корзину": "added to cart",
+    "удалено из корзины": "removed from cart",
+    "Корзина очищена": "Cart cleared",
+    "Пожалуйста, заполните обязательные поля": "Please fill in the required fields",
+    "Прокрутить вниз": "Scroll down",
+    "г": "g",
+    "мл": "ml",
+    "Заполните это поле": "Please fill in this field",
+    "Введите имя (только буквы, от 2 символов)": "Enter your name (letters only, at least 2 characters)",
+    "Введите корректный номер телефона": "Enter a valid phone number",
+    "Введите корректный e-mail": "Enter a valid e-mail",
+    "С 2012 года · Москва": "Since 2012 · Moscow",
+    "Вкус, который<br>хочется <em class=\"gold\">помнить</em>": "A taste you will<br>want to <em class=\"gold\">remember</em>",
+    "Авторская кухня из сезонных фермерских продуктов, винная карта на 200 позиций и уютная атмосфера для особенных вечеров.": "Signature cuisine made from seasonal farm produce, a 200-label wine list and a cosy atmosphere for special evenings.",
+    "Забронировать столик": "Book a table",
+    "Посмотреть меню": "View menu",
+    "лет традиций": "years of tradition",
+    "рейтинг гостей": "guest rating",
+    "мест в зале": "seats",
+    "О ресторане": "About us",
+    "Зал ресторана Аурум": "Aurum dining room",
+    "Авторское блюдо": "Signature dish",
+    "лет с вами": "years with you",
+    "Место, где встречаются традиции и смелые идеи": "Where tradition meets bold ideas",
+    "«Аурум» — это ресторан авторской европейской кухни в историческом центре города. Наш шеф-повар Артём Волков переосмысливает классические рецепты, используя только сезонные продукты от проверенных фермеров.": "Aurum is a signature European cuisine restaurant in the historic city centre. Our head chef Artyom Volkov reimagines classic recipes using only seasonal produce from trusted farmers.",
+    "Мы создаём пространство для романтических ужинов, деловых встреч и больших праздников. Каждое блюдо готовится с вниманием к деталям, а каждый гость — с особой заботой.": "We create a space for romantic dinners, business meetings and big celebrations. Every dish is prepared with attention to detail, and every guest is welcomed with special care.",
+    "Артём Волков, шеф-повар": "Artyom Volkov, head chef",
+    "Наши услуги →": "Our services →",
+    "Выбор гостей": "Guests' choice",
+    "Популярные блюда": "Popular dishes",
+    "Блюда, ради которых к нам возвращаются снова и снова. Добавьте их в корзину прямо отсюда.": "The dishes guests come back for again and again. Add them to your cart right from here.",
+    "Всё меню": "Full menu",
+    "Почему мы": "Why us",
+    "Преимущества ресторана": "Our advantages",
+    "Шеф-повар с мишленовским опытом": "Chef with Michelin experience",
+    "Авторские блюда из сезонных продуктов, которые меняются каждый месяц.": "Signature dishes from seasonal produce that change every month.",
+    "Фермерские продукты": "Farm produce",
+    "Работаем напрямую с фермерами: овощи, мясо и сыры приезжают каждое утро.": "We work directly with farmers: vegetables, meat and cheese arrive every morning.",
+    "Винная карта на 200 позиций": "A 200-label wine list",
+    "Сомелье подберёт идеальную пару к каждому блюду.": "Our sommelier will find the perfect pairing for every dish.",
+    "Живая музыка": "Live music",
+    "Джаз и акустика по пятницам и субботам с 20:00.": "Jazz and acoustic sets on Fridays and Saturdays from 8 pm.",
+    "Атмосфера": "Atmosphere",
+    "Наш интерьер": "Our interior",
+    "Тёплый свет, натуральное дерево и мягкие кресла. Нажмите на фото, чтобы увеличить.": "Warm light, natural wood and soft armchairs. Click a photo to enlarge it.",
+    "Открыть галерею →": "Open gallery →",
+    "Отзывы": "Reviews",
+    "Что говорят гости": "What our guests say",
+    "Анна К.": "Anna K.",
+    "Дмитрий С.": "Dmitry S.",
+    "Мария Л.": "Maria L.",
+    "Лучший тартар в городе и потрясающий сервис. Отмечали годовщину — нам подарили десерт!": "The best tartare in town and amazing service. We celebrated our anniversary and got a dessert on the house!",
+    "Проводили корпоратив на 40 человек. Всё организовано идеально, коллеги в восторге.": "We held a corporate party for 40 people. Everything was perfectly organised, and my colleagues loved it.",
+    "Уютная атмосфера, живая музыка и очень вкусная паста. Обязательно вернёмся.": "Cosy atmosphere, live music and delicious pasta. We will definitely be back.",
+    "Ждём вас": "We look forward to seeing you",
+    "Забронируйте столик на вечер": "Book a table for tonight",
+    "Подтвердим бронь в течение 15 минут. Для компаний от 10 человек подготовим специальное банкетное меню.": "We confirm reservations within 15 minutes. For groups of 10 or more we will prepare a special banquet menu.",
+    "Банкеты и события": "Banquets & events",
+    "Как нас найти": "How to find us",
+    "Главный зал": "Main hall",
+    "Вечерний свет": "Evening light",
+    "Барная стойка": "Bar counter",
+    "Летняя веранда": "Summer terrace",
+    "Адрес": "Address",
+    "г. Москва, ул. Пречистенка, 17": "17 Prechistenka St., Moscow",
+    "5 минут пешком от м. «Кропоткинская»": "5 minutes' walk from Kropotkinskaya metro",
+    "Телефон": "Phone",
+    "Электронная почта": "E-mail",
+    "График работы": "Opening hours",
+    "Понедельник — Четверг": "Monday — Thursday",
+    "Пятница — Суббота": "Friday — Saturday",
+    "Воскресенье": "Sunday",
+    "сегодня": "today",
+    "Мы в соцсетях": "Follow us",
+    "ВКонтакте": "VKontakte",
+    "Карта расположения ресторана": "Restaurant location map",
+    "Демонстрационная карта · © OpenStreetMap": "Demo map · © OpenStreetMap",
+    "Будем рады видеть вас в гостях. Звоните, пишите или просто приходите.": "We will be happy to welcome you. Call, write or just drop by.",
+    "Обратная связь": "Feedback",
+    "Напишите нам": "Write to us",
+    "Вопросы, отзывы и предложения — ответим в течение рабочего дня.": "Questions, feedback and suggestions: we reply within one business day.",
+    "Имя": "Name",
+    "Ваше имя": "Your name",
+    "Сообщение": "Message",
+    "Ваше сообщение": "Your message",
+    "Отправить сообщение": "Send message",
+    "Сообщение отправлено!": "Message sent!",
+    "Спасибо, {name}! Мы ответим вам на указанный e-mail.": "Thank you, {name}! We will reply to the e-mail you provided.",
+    "Сезонные блюда от шеф-повара. Выберите категорию, найдите любимое блюдо и добавьте его в корзину.": "Seasonal dishes from our chef. Choose a category, find your favourite dish and add it to your cart.",
+    "Категории блюд": "Dish categories",
+    "Поиск": "Search",
+    "Поиск блюд…": "Search dishes…",
+    "Вегетарианское": "Vegetarian",
+    "Лёгкое": "Light",
+    "Без острого": "Not spicy",
+    "Сортировка": "Sorting",
+    "По умолчанию": "Default",
+    "Сначала дешевле": "Price: low to high",
+    "Сначала дороже": "Price: high to low",
+    "По названию": "By name",
+    "Найдено: {n} {w}": "Found: {n} {w}",
+    "Ничего не найдено": "Nothing found",
+    "Попробуйте изменить запрос или сбросить фильтры.": "Try changing your search or resetting the filters.",
+    "Сбросить фильтры": "Reset filters",
+    "Все блюда": "All dishes",
+    "Закуски": "Starters",
+    "Салаты": "Salads",
+    "Супы": "Soups",
+    "Горячее": "Mains",
+    "Паста и ризотто": "Pasta & risotto",
+    "Десерты": "Desserts",
+    "Напитки": "Drinks",
+    "хит": "bestseller",
+    "вегетарианское": "vegetarian",
+    "лёгкое": "light",
+    "острое": "spicy",
+    "безалкогольное": "non-alcoholic",
+    "Тартар из говядины": "Beef tartare",
+    "Мраморная говядина, каперсы, шалот, желток перепелиного яйца, хрустящие тосты.": "Marbled beef, capers, shallots, quail egg yolk and crispy toasts.",
+    "Брускетты с томатами": "Tomato bruschetta",
+    "Чиабатта на гриле, томаты черри, базилик, оливковое масло и бальзамик.": "Grilled ciabatta, cherry tomatoes, basil, olive oil and balsamic.",
+    "Ассорти сыров": "Cheese platter",
+    "Пять видов сыра, мёд, грецкий орех, виноград и домашний джем из инжира.": "Five kinds of cheese, honey, walnuts, grapes and homemade fig jam.",
+    "Роллы с лососем": "Salmon rolls",
+    "Слабосолёный лосось, сливочный сыр, огурец, икра тобико.": "Lightly salted salmon, cream cheese, cucumber and tobiko roe.",
+    "Цезарь с курицей": "Chicken Caesar salad",
+    "Романо, филе цыплёнка на гриле, пармезан, гренки и фирменный соус.": "Romaine, grilled chicken fillet, parmesan, croutons and our signature dressing.",
+    "Боул с киноа и авокадо": "Quinoa & avocado bowl",
+    "Киноа, авокадо, нут, томаты, шпинат и лаймовая заправка.": "Quinoa, avocado, chickpeas, tomatoes, spinach and lime dressing.",
+    "Греческий салат": "Greek salad",
+    "Свежие овощи, фета, оливки каламата, орегано и оливковое масло.": "Fresh vegetables, feta, Kalamata olives, oregano and olive oil.",
+    "Томатный суп с базиликом": "Tomato basil soup",
+    "Запечённые томаты, сливки, свежий базилик и тост с чесноком.": "Roasted tomatoes, cream, fresh basil and garlic toast.",
+    "Тыквенный крем-суп": "Pumpkin cream soup",
+    "Печёная тыква, кокосовое молоко, тыквенные семечки и имбирь.": "Roasted pumpkin, coconut milk, pumpkin seeds and ginger.",
+    "Рамен с говядиной": "Beef ramen",
+    "Насыщенный бульон, лапша, томлёная говядина, яйцо, зелёный лук.": "Rich broth, noodles, slow-cooked beef, egg and spring onion.",
+    "Стейк рибай": "Ribeye steak",
+    "Мраморная говядина зернового откорма, соус демиглас и печёный картофель.": "Grain-fed marbled beef, demi-glace sauce and baked potatoes.",
+    "Лосось на гриле": "Grilled salmon",
+    "Филе лосося, спаржа, картофельное пюре и соус бёр-блан.": "Salmon fillet, asparagus, mashed potatoes and beurre blanc sauce.",
+    "Свиные рёбра BBQ": "BBQ pork ribs",
+    "Рёбра томлёные 12 часов, домашний соус барбекю, салат коул-слоу.": "Ribs slow-cooked for 12 hours, homemade barbecue sauce and coleslaw.",
+    "Бургер «Аурум»": "Aurum burger",
+    "Котлета из говядины, чеддер, бекон, карамелизированный лук, картофель фри.": "Beef patty, cheddar, bacon, caramelised onions and French fries.",
+    "Пицца Маргарита": "Margherita pizza",
+    "Тесто на закваске, томаты сан-марцано, моцарелла фиор ди латте, базилик.": "Sourdough base, San Marzano tomatoes, fior di latte mozzarella and basil.",
+    "Карбонара": "Carbonara",
+    "Спагетти, гуанчиале, желток, пекорино романо и чёрный перец.": "Spaghetti, guanciale, egg yolk, pecorino romano and black pepper.",
+    "Паста с морепродуктами": "Seafood pasta",
+    "Лингвини, креветки, мидии, кальмар, томатный соус и чили.": "Linguine, prawns, mussels, squid, tomato sauce and chilli.",
+    "Ризотто с белыми грибами": "Porcini risotto",
+    "Рис арборио, белые грибы, пармезан, трюфельное масло.": "Arborio rice, porcini mushrooms, parmesan and truffle oil.",
+    "Тирамису": "Tiramisu",
+    "Классический рецепт: маскарпоне, савоярди, эспрессо и какао.": "The classic recipe: mascarpone, savoiardi, espresso and cocoa.",
+    "Чизкейк Нью-Йорк": "New York cheesecake",
+    "Нежный сливочный чизкейк с ягодным соусом.": "Smooth creamy cheesecake with berry sauce.",
+    "Шоколадный фондан": "Chocolate fondant",
+    "Тёплый шоколадный кекс с жидкой серединкой и шариком ванильного мороженого.": "Warm chocolate cake with a molten centre and a scoop of vanilla ice cream.",
+    "Ягодная панна-котта": "Berry panna cotta",
+    "Сливочная панна-котта, свежие ягоды и мята.": "Creamy panna cotta, fresh berries and mint.",
+    "Лимонад «Маракуйя-мята»": "Passion fruit & mint lemonade",
+    "Домашний лимонад из пюре маракуйи, свежей мяты и содовой.": "Homemade lemonade with passion fruit purée, fresh mint and soda.",
+    "Капучино": "Cappuccino",
+    "Двойной эспрессо из зёрен свежей обжарки и бархатное молоко.": "Double espresso from freshly roasted beans with velvety milk.",
+    "Апельсиновый фреш": "Fresh orange juice",
+    "Свежевыжатый сок из спелых апельсинов.": "Freshly squeezed juice from ripe oranges.",
+    "Ягодный смузи": "Berry smoothie",
+    "Клубника, черника, банан и греческий йогурт.": "Strawberries, blueberries, banana and Greek yogurt.",
+    "Ваш заказ": "Your order",
+    "Проверьте блюда, измените количество и оформите демонстрационный заказ.": "Check your dishes, adjust quantities and place a demo order.",
+    "Блюда": "Dishes",
+    "Очистить корзину": "Clear cart",
+    "← Продолжить выбор": "← Continue browsing",
+    "Оформление заказа": "Checkout",
+    "Способ получения": "Delivery method",
+    "Доставка": "Delivery",
+    "Самовывоз": "Pickup",
+    "Как к вам обращаться": "How should we address you",
+    "Адрес доставки": "Delivery address",
+    "Улица, дом, квартира": "Street, building, apartment",
+    "Комментарий к заказу": "Order comment",
+    "Например: без лука, приборы на 2 персоны": "E.g. no onions, cutlery for 2",
+    "Сервисный сбор": "Service charge",
+    "Бесплатно": "Free",
+    "Добавьте блюд ещё на": "Add",
+    "— доставка станет бесплатной": "more and delivery is free",
+    "Доставка бесплатная": "Free delivery",
+    "Итого": "Total",
+    "Подтвердить заказ": "Confirm order",
+    "Оформляем…": "Placing order…",
+    "Это демонстрационный заказ: оплата не производится, данные никуда не отправляются.": "This is a demo order: no payment is taken and no data is sent anywhere.",
+    "Корзина пока пуста": "Your cart is empty",
+    "Загляните в меню — там много вкусного.": "Take a look at the menu: there is plenty to enjoy.",
+    "Перейти в меню": "Go to menu",
+    "Очистить корзину?": "Clear the cart?",
+    "Все выбранные блюда будут удалены.": "All selected dishes will be removed.",
+    "Да, очистить": "Yes, clear",
+    "Заказ успешно оформлен!": "Order placed successfully!",
+    "Спасибо, {name}! Ваш демонстрационный заказ принят. Оператор перезвонит для подтверждения.": "Thank you, {name}! Your demo order has been received. Our operator will call you to confirm it.",
+    "Номер заказа": "Order number",
+    "Получение": "Pickup",
+    "Блюд": "Dishes",
+    "Сумма": "Amount",
+    "Доставим за": "Delivery time",
+    "Будет готов": "Ready",
+    "45–60 минут": "45–60 minutes",
+    "через 25 минут": "in 25 minutes",
+    "Бронирование столика": "Table reservation",
+    "Выберите дату, время и количество гостей — мы подготовим для вас лучший столик.": "Choose a date, time and number of guests, and we will prepare the best table for you.",
+    "Ваша бронь": "Your reservation",
+    "Поля, отмеченные": "Fields marked with",
+    ", обязательны для заполнения.": " are required.",
+    "Дата": "Date",
+    "Зона": "Area",
+    "Основной зал": "Main hall",
+    "У окна": "By the window",
+    "VIP-зал (до 12 гостей)": "VIP room (up to 12 guests)",
+    "Время": "Time",
+    "Количество гостей": "Number of guests",
+    "Дополнительные пожелания": "Special requests",
+    "Например: отмечаем годовщину, нужен детский стульчик, аллергия на орехи…": "E.g. we are celebrating an anniversary, need a high chair, nut allergy…",
+    "Демонстрационная форма: заявка не отправляется на сервер.": "Demo form: the request is not sent to a server.",
+    "Сервированный стол": "Laid table",
+    "Хорошо знать": "Good to know",
+    "Бронь сохраняется 20 минут после указанного времени.": "We hold your table for 20 minutes after the booked time.",
+    "Для компаний от 10 человек предложим банкетное меню.": "For groups of 10 or more we offer a banquet menu.",
+    "По пятницам и субботам с 20:00 — живая музыка.": "Live music on Fridays and Saturdays from 8 pm.",
+    "Отменить или перенести бронь можно по телефону": "To cancel or change your reservation, call",
+    "Большой праздник?": "Planning a big celebration?",
+    "Свадьбы, дни рождения и корпоративы — в разделе услуг.": "Weddings, birthdays and corporate events are in our services section.",
+    "Банкеты и мероприятия →": "Banquets & events →",
+    "Время уже прошло": "This time has passed",
+    "Все столики заняты": "Fully booked",
+    "Свободно": "Available",
+    "На эту дату свободного времени не осталось — выберите другой день.": "No free time slots left on this date. Please choose another day.",
+    "Бронирование доступно на ближайшие 60 дней": "Reservations are available for the next 60 days",
+    "Выберите время": "Choose a time",
+    "Для больших компаний предложим банкетное меню — укажите детали в пожеланиях": "For large groups we offer a banquet menu. Add the details in your requests",
+    "Отправляем…": "Sending…",
+    "Спасибо!": "Thank you!",
+    "Ваша заявка на бронирование успешно отправлена. Мы перезвоним в течение 15 минут для подтверждения.": "Your reservation request has been sent successfully. We will call you within 15 minutes to confirm.",
+    "Номер брони": "Reservation number",
+    "Гостей": "Guests",
+    "Дополнительные услуги": "Additional services",
+    "Организуем праздник любого масштаба: от уютного семейного ужина до свадьбы на 120 гостей.": "We organise celebrations of any size, from a cosy family dinner to a wedding for 120 guests.",
+    "Оставить заявку": "Send a request",
+    "Подробнее": "Learn more",
+    "Дни рождения": "Birthdays",
+    "Праздник, который запомнится: торт от кондитера, украшение зала и комплимент имениннику.": "A party to remember: a cake from our pastry chef, room decorations and a treat for the birthday person.",
+    "Банкетное меню от 3 500 ₽ на гостя": "Banquet menu from 3,500 ₽ per guest",
+    "Авторский торт по вашему эскизу": "A custom cake made to your design",
+    "Оформление зала шарами и цветами": "Balloon and flower decorations",
+    "Ведущий и музыкальная программа — по запросу": "Host and music programme on request",
+    "Свадебные банкеты": "Wedding banquets",
+    "Зал до 120 гостей, свадебный координатор и меню, составленное вместе с шефом.": "A hall for up to 120 guests, a wedding coordinator and a menu created together with the chef.",
+    "Банкет до 120 гостей": "Banquet for up to 120 guests",
+    "Персональный свадебный координатор": "Personal wedding coordinator",
+    "Дегустация меню для пары": "Menu tasting for the couple",
+    "Флористика и декор под ключ": "Turnkey flowers and decor",
+    "Корпоративные мероприятия": "Corporate events",
+    "Новогодние вечеринки, деловые ужины, презентации и тимбилдинги.": "New Year parties, business dinners, presentations and team-building events.",
+    "Фуршет или банкет до 150 человек": "Buffet or banquet for up to 150 people",
+    "Проектор, экран и звук": "Projector, screen and sound system",
+    "Безналичный расчёт и закрывающие документы": "Bank transfer payment and accounting documents",
+    "Кулинарные мастер-классы для команды": "Cooking master classes for your team",
+    "VIP-зал": "VIP room",
+    "Отдельный зал на 12 персон с камином, персональным официантом и сомелье.": "A private room for 12 with a fireplace, a personal waiter and a sommelier.",
+    "Вместимость до 12 гостей": "Seats up to 12 guests",
+    "Персональный официант и сомелье": "Personal waiter and sommelier",
+    "Камин и отдельная аудиосистема": "Fireplace and private sound system",
+    "Индивидуальное дегустационное меню": "Bespoke tasting menu",
+    "Семейные торжества": "Family celebrations",
+    "Юбилеи, крестины и семейные ужины с детским меню и аниматором.": "Anniversaries, christenings and family dinners with a kids' menu and an entertainer.",
+    "Детское меню и детские стульчики": "Kids' menu and high chairs",
+    "Аниматор для детей — по запросу": "Children's entertainer on request",
+    "Тихий зал на 40 гостей": "A quiet hall for 40 guests",
+    "Скидка 10% на семейные праздники в будни": "10% off family celebrations on weekdays",
+    "Индивидуальный подход": "A personal approach",
+    "Не нашли подходящий формат?": "Didn't find the right format?",
+    "Расскажите о своей идее — наш менеджер мероприятий предложит решение под ваш бюджет.": "Tell us your idea, and our events manager will suggest a solution that fits your budget.",
+    "Заявка": "Request",
+    "Индивидуальное мероприятие": "Custom event",
+    "Дата мероприятия": "Event date",
+    "Выберите": "Choose",
+    "до 10": "up to 10",
+    "более 100": "over 100",
+    "Комментарий": "Comment",
+    "Пожелания по меню, оформлению, бюджету…": "Wishes for the menu, decor, budget…",
+    "Отправить заявку": "Send request",
+    "Заявка отправлена!": "Request sent!",
+    "Спасибо, {name}! Менеджер мероприятий свяжется с вами в ближайшее время, чтобы обсудить детали.": "Thank you, {name}! Our events manager will contact you shortly to discuss the details.",
+    "Услуга": "Service",
+    "Интерьер, блюда, напитки и праздники в «Ауруме». Нажмите на фотографию, чтобы увеличить её.": "Interior, dishes, drinks and celebrations at Aurum. Click a photo to enlarge it.",
+    "Все фото": "All photos",
+    "Интерьер": "Interior",
+    "Мероприятия": "Events",
+    "Авторская подача": "Signature plating",
+    "Коктейльная карта": "Cocktail menu",
+    "Вечерняя атмосфера": "Evening atmosphere",
+    "Праздничный вечер": "Festive evening",
+    "Винная карта": "Wine list",
+    "Паста ручной работы": "Handmade pasta",
+    "Свадебный банкет": "Wedding banquet",
+    "Авторские коктейли": "Signature cocktails",
+    "День рождения": "Birthday",
+    "Кофе": "Coffee",
+    "Зал у окна": "Window seating"
+},
+  hy: {
+    "Аурум": "Աուրում",
+    "Ресторан авторской кухни": "Հեղինակային խոհանոցի ռեստորան",
+    "Аурум — на главную": "Աուրում — գլխավոր էջ",
+    "Аурум — ресторан авторской кухни": "Աուրում — հեղինակային խոհանոցի ռեստորան",
+    "Меню — Аурум": "Ճաշացանկ — Աուրում",
+    "Корзина — Аурум": "Զամբյուղ — Աուրում",
+    "Бронирование столика — Аурум": "Սեղանի ամրագրում — Աուրում",
+    "Банкеты и мероприятия — Аурум": "Բանկետներ և միջոցառումներ — Աուրում",
+    "Галерея — Аурум": "Պատկերասրահ — Աուրում",
+    "Контакты — Аурум": "Կոնտակտներ — Աուրում",
+    "Главная": "Գլխավոր",
+    "Меню": "Ճաշացանկ",
+    "Бронирование": "Ամրագրում",
+    "Услуги": "Ծառայություններ",
+    "Галерея": "Պատկերասրահ",
+    "Контакты": "Կոնտակտներ",
+    "Корзина": "Զամբյուղ",
+    "Забронировать": "Ամրագրել",
+    "Открыть меню": "Բացել մենյուն",
+    "/ Меню": "/ Ճաշացանկ",
+    "/ Корзина": "/ Զամբյուղ",
+    "/ Бронирование": "/ Ամրագրում",
+    "/ Услуги": "/ Ծառայություններ",
+    "/ Галерея": "/ Պատկերասրահ",
+    "/ Контакты": "/ Կոնտակտներ",
+    "Навигация": "Նավիգացիա",
+    "Часы работы": "Աշխատանքային ժամեր",
+    "Авторская кухня, фермерские продукты и тёплая атмосфера в самом сердце города.": "Հեղինակային խոհանոց, ֆերմերային մթերքներ և ջերմ մթնոլորտ քաղաքի հենց սրտում։",
+    "Демонстрационный учебный проект.": "Ցուցադրական ուսումնական նախագիծ։",
+    "Все данные, цены и заказы — вымышленные.": "Բոլոր տվյալները, գներն ու պատվերները հորինված են։",
+    "Закрыть": "Փակել",
+    "Отлично": "Հիանալի է",
+    "Отмена": "Չեղարկել",
+    "Предыдущее фото": "Նախորդ լուսանկարը",
+    "Следующее фото": "Հաջորդ լուսանկարը",
+    "Увеличить": "Ավելացնել",
+    "Уменьшить": "Պակասեցնել",
+    "Удалить": "Հեռացնել",
+    "В корзину": "Ավելացնել",
+    "добавлено в корзину": "ավելացվեց զամբյուղ",
+    "удалено из корзины": "հեռացվեց զամբյուղից",
+    "Корзина очищена": "Զամբյուղը դատարկվեց",
+    "Пожалуйста, заполните обязательные поля": "Խնդրում ենք լրացնել պարտադիր դաշտերը",
+    "Прокрутить вниз": "Ոլորել ներքև",
+    "г": "գ",
+    "мл": "մլ",
+    "Заполните это поле": "Լրացրեք այս դաշտը",
+    "Введите имя (только буквы, от 2 символов)": "Մուտքագրեք անունը (միայն տառեր, առնվազն 2 նիշ)",
+    "Введите корректный номер телефона": "Մուտքագրեք ճիշտ հեռախոսահամար",
+    "Введите корректный e-mail": "Մուտքագրեք ճիշտ էլ. հասցե",
+    "С 2012 года · Москва": "2012 թվականից · Մոսկվա",
+    "Вкус, который<br>хочется <em class=\"gold\">помнить</em>": "Համ, որը<br>ուզում ես <em class=\"gold\">հիշել</em>",
+    "Авторская кухня из сезонных фермерских продуктов, винная карта на 200 позиций и уютная атмосфера для особенных вечеров.": "Հեղինակային խոհանոց սեզոնային ֆերմերային մթերքներից, 200 անուն գինի և հարմարավետ մթնոլորտ հատուկ երեկոների համար։",
+    "Забронировать столик": "Ամրագրել սեղան",
+    "Посмотреть меню": "Դիտել ճաշացանկը",
+    "лет традиций": "տարվա ավանդույթ",
+    "рейтинг гостей": "հյուրերի գնահատական",
+    "мест в зале": "նստատեղ",
+    "О ресторане": "Ռեստորանի մասին",
+    "Зал ресторана Аурум": "Աուրում ռեստորանի սրահը",
+    "Авторское блюдо": "Հեղինակային ուտեստ",
+    "лет с вами": "տարի ձեզ հետ",
+    "Место, где встречаются традиции и смелые идеи": "Վայր, որտեղ հանդիպում են ավանդույթներն ու համարձակ գաղափարները",
+    "«Аурум» — это ресторан авторской европейской кухни в историческом центре города. Наш шеф-повар Артём Волков переосмысливает классические рецепты, используя только сезонные продукты от проверенных фермеров.": "«Աուրումը» եվրոպական հեղինակային խոհանոցի ռեստորան է քաղաքի պատմական կենտրոնում։ Մեր շեֆ-խոհարար Արտյոմ Վոլկովը նորովի է մեկնաբանում դասական բաղադրատոմսերը՝ օգտագործելով միայն վստահելի ֆերմերների սեզոնային մթերքներ։",
+    "Мы создаём пространство для романтических ужинов, деловых встреч и больших праздников. Каждое блюдо готовится с вниманием к деталям, а каждый гость — с особой заботой.": "Մենք ստեղծում ենք տարածք ռոմանտիկ ընթրիքների, գործնական հանդիպումների և մեծ տոների համար։ Յուրաքանչյուր ուտեստ պատրաստվում է մանրուքների նկատմամբ ուշադրությամբ, իսկ յուրաքանչյուր հյուր շրջապատված է հատուկ հոգատարությամբ։",
+    "Артём Волков, шеф-повар": "Արտյոմ Վոլկով, շեֆ-խոհարար",
+    "Наши услуги →": "Մեր ծառայությունները →",
+    "Выбор гостей": "Հյուրերի ընտրությունը",
+    "Популярные блюда": "Հանրաճանաչ ուտեստներ",
+    "Блюда, ради которых к нам возвращаются снова и снова. Добавьте их в корзину прямо отсюда.": "Ուտեստներ, որոնց համար հյուրերը վերադառնում են կրկին ու կրկին։ Ավելացրեք դրանք զամբյուղ հենց այստեղից։",
+    "Всё меню": "Ամբողջ ճաշացանկը",
+    "Почему мы": "Ինչու՞ մենք",
+    "Преимущества ресторана": "Ռեստորանի առավելությունները",
+    "Шеф-повар с мишленовским опытом": "Միշլենյան փորձով շեֆ-խոհարար",
+    "Авторские блюда из сезонных продуктов, которые меняются каждый месяц.": "Հեղինակային ուտեստներ սեզոնային մթերքներից, որոնք փոխվում են ամեն ամիս։",
+    "Фермерские продукты": "Ֆերմերային մթերքներ",
+    "Работаем напрямую с фермерами: овощи, мясо и сыры приезжают каждое утро.": "Աշխատում ենք անմիջապես ֆերմերների հետ․ բանջարեղենը, միսն ու պանիրները բերվում են ամեն առավոտ։",
+    "Винная карта на 200 позиций": "200 անուն գինի",
+    "Сомелье подберёт идеальную пару к каждому блюду.": "Սոմելիեն կընտրի կատարյալ զույգը յուրաքանչյուր ուտեստի համար։",
+    "Живая музыка": "Կենդանի երաժշտություն",
+    "Джаз и акустика по пятницам и субботам с 20:00.": "Ջազ և ակուստիկ երաժշտություն ուրբաթ և շաբաթ օրերին՝ 20:00-ից։",
+    "Атмосфера": "Մթնոլորտ",
+    "Наш интерьер": "Մեր ինտերիերը",
+    "Тёплый свет, натуральное дерево и мягкие кресла. Нажмите на фото, чтобы увеличить.": "Ջերմ լույս, բնական փայտ և փափուկ բազկաթոռներ։ Սեղմեք լուսանկարի վրա՝ այն մեծացնելու համար։",
+    "Открыть галерею →": "Բացել պատկերասրահը →",
+    "Отзывы": "Կարծիքներ",
+    "Что говорят гости": "Ինչ են ասում հյուրերը",
+    "Анна К.": "Աննա Կ.",
+    "Дмитрий С.": "Դմիտրի Ս.",
+    "Мария Л.": "Մարիա Լ.",
+    "Лучший тартар в городе и потрясающий сервис. Отмечали годовщину — нам подарили десерт!": "Քաղաքի լավագույն թարթարը և հիանալի սպասարկում։ Նշում էինք մեր տարեդարձը, և մեզ աղանդեր նվիրեցին։",
+    "Проводили корпоратив на 40 человек. Всё организовано идеально, коллеги в восторге.": "Կազմակերպեցինք կորպորատիվ 40 հոգու համար։ Ամեն ինչ կատարյալ էր, գործընկերներս հիացած են։",
+    "Уютная атмосфера, живая музыка и очень вкусная паста. Обязательно вернёмся.": "Հարմարավետ մթնոլորտ, կենդանի երաժշտություն և շատ համեղ պաստա։ Անպայման կվերադառնանք։",
+    "Ждём вас": "Սպասում ենք ձեզ",
+    "Забронируйте столик на вечер": "Ամրագրեք սեղան երեկոյի համար",
+    "Подтвердим бронь в течение 15 минут. Для компаний от 10 человек подготовим специальное банкетное меню.": "Ամրագրումը կհաստատենք 15 րոպեի ընթացքում։ 10 և ավելի հոգանոց խմբերի համար կպատրաստենք հատուկ բանկետային ճաշացանկ։",
+    "Банкеты и события": "Բանկետներ և միջոցառումներ",
+    "Как нас найти": "Ինչպես գտնել մեզ",
+    "Главный зал": "Գլխավոր սրահ",
+    "Вечерний свет": "Երեկոյան լույս",
+    "Барная стойка": "Բարի վահանակ",
+    "Летняя веранда": "Ամառային պատշգամբ",
+    "Адрес": "Հասցե",
+    "г. Москва, ул. Пречистенка, 17": "Մոսկվա, Պրեչիստենկա փ., 17",
+    "5 минут пешком от м. «Кропоткинская»": "5 րոպե քայլք «Կրոպոտկինսկայա» մետրոյից",
+    "Телефон": "Հեռախոս",
+    "Электронная почта": "Էլ. փոստ",
+    "График работы": "Աշխատանքային ժամեր",
+    "Понедельник — Четверг": "Երկուշաբթի — Հինգշաբթի",
+    "Пятница — Суббота": "Ուրբաթ — Շաբաթ",
+    "Воскресенье": "Կիրակի",
+    "сегодня": "այսօր",
+    "Мы в соцсетях": "Մենք սոցցանցերում",
+    "ВКонтакте": "ՎԿոնտակտե",
+    "Карта расположения ресторана": "Ռեստորանի գտնվելու վայրի քարտեզը",
+    "Демонстрационная карта · © OpenStreetMap": "Ցուցադրական քարտեզ · © OpenStreetMap",
+    "Будем рады видеть вас в гостях. Звоните, пишите или просто приходите.": "Ուրախ կլինենք հյուրընկալել ձեզ։ Զանգահարեք, գրեք կամ պարզապես եկեք։",
+    "Обратная связь": "Հետադարձ կապ",
+    "Напишите нам": "Գրեք մեզ",
+    "Вопросы, отзывы и предложения — ответим в течение рабочего дня.": "Հարցեր, կարծիքներ և առաջարկներ․ կպատասխանենք մեկ աշխատանքային օրվա ընթացքում։",
+    "Имя": "Անուն",
+    "Ваше имя": "Ձեր անունը",
+    "Сообщение": "Հաղորդագրություն",
+    "Ваше сообщение": "Ձեր հաղորդագրությունը",
+    "Отправить сообщение": "Ուղարկել հաղորդագրությունը",
+    "Сообщение отправлено!": "Հաղորդագրությունն ուղարկված է",
+    "Спасибо, {name}! Мы ответим вам на указанный e-mail.": "Շնորհակալություն, {name}։ Կպատասխանենք նշված էլ. հասցեին։",
+    "Сезонные блюда от шеф-повара. Выберите категорию, найдите любимое блюдо и добавьте его в корзину.": "Սեզոնային ուտեստներ շեֆ-խոհարարից։ Ընտրեք բաժինը, գտեք ձեր սիրելի ուտեստը և ավելացրեք զամբյուղ։",
+    "Категории блюд": "Ուտեստների բաժիններ",
+    "Поиск": "Որոնում",
+    "Поиск блюд…": "Որոնել ուտեստներ…",
+    "Вегетарианское": "Բուսակերական",
+    "Лёгкое": "Թեթև",
+    "Без острого": "Առանց կծուի",
+    "Сортировка": "Դասավորում",
+    "По умолчанию": "Ըստ լռելյայն",
+    "Сначала дешевле": "Սկզբում՝ էժանները",
+    "Сначала дороже": "Սկզբում՝ թանկերը",
+    "По названию": "Ըստ անվան",
+    "Найдено: {n} {w}": "Գտնվել է՝ {n} {w}",
+    "Ничего не найдено": "Ոչինչ չի գտնվել",
+    "Попробуйте изменить запрос или сбросить фильтры.": "Փորձեք փոխել հարցումը կամ զրոյացնել ֆիլտրերը։",
+    "Сбросить фильтры": "Զրոյացնել ֆիլտրերը",
+    "Все блюда": "Բոլոր ուտեստները",
+    "Закуски": "Նախուտեստներ",
+    "Салаты": "Աղցաններ",
+    "Супы": "Ապուրներ",
+    "Горячее": "Տաք ուտեստներ",
+    "Паста и ризотто": "Պաստա և ռիզոտո",
+    "Десерты": "Աղանդեր",
+    "Напитки": "Ըմպելիքներ",
+    "хит": "հիթ",
+    "вегетарианское": "բուսակերական",
+    "лёгкое": "թեթև",
+    "острое": "կծու",
+    "безалкогольное": "ոչ ալկոհոլային",
+    "Тартар из говядины": "Տավարի թարթար",
+    "Мраморная говядина, каперсы, шалот, желток перепелиного яйца, хрустящие тосты.": "Մարմարյա տավարի միս, կապարիս, սոխ-շալոտ, լորի ձվի դեղնուց և խրթխրթան տոստեր։",
+    "Брускетты с томатами": "Բրուսկետա լոլիկով",
+    "Чиабатта на гриле, томаты черри, базилик, оливковое масло и бальзамик.": "Գրիլ արված չիաբատա, չերի լոլիկ, ռեհան, ձիթապտղի յուղ և բալզամիկ։",
+    "Ассорти сыров": "Պանրի տեսականի",
+    "Пять видов сыра, мёд, грецкий орех, виноград и домашний джем из инжира.": "Հինգ տեսակ պանիր, մեղր, ընկույզ, խաղող և տնական թզի ջեմ։",
+    "Роллы с лососем": "Ռոլլեր սաղմոնով",
+    "Слабосолёный лосось, сливочный сыр, огурец, икра тобико.": "Թեթև աղած սաղմոն, սերուցքային պանիր, վարունգ և տոբիկո խավիար։",
+    "Цезарь с курицей": "Կեսար հավով",
+    "Романо, филе цыплёнка на гриле, пармезан, гренки и фирменный соус.": "Ռոմանո, գրիլ արված հավի ֆիլե, պարմեզան, չորահացիկներ և ֆիրմային սոուս։",
+    "Боул с киноа и авокадо": "Բոուլ կինոայով և ավոկադոյով",
+    "Киноа, авокадо, нут, томаты, шпинат и лаймовая заправка.": "Կինոա, ավոկադո, սիսեռ, լոլիկ, սպանախ և լայմի սոուս։",
+    "Греческий салат": "Հունական աղցան",
+    "Свежие овощи, фета, оливки каламата, орегано и оливковое масло.": "Թարմ բանջարեղեն, ֆետա, կալամատա ձիթապտուղ, օրեգանո և ձիթապտղի յուղ։",
+    "Томатный суп с базиликом": "Լոլիկի ապուր ռեհանով",
+    "Запечённые томаты, сливки, свежий базилик и тост с чесноком.": "Թխած լոլիկ, սերուցք, թարմ ռեհան և սխտորով տոստ։",
+    "Тыквенный крем-суп": "Դդմի կրեմ-ապուր",
+    "Печёная тыква, кокосовое молоко, тыквенные семечки и имбирь.": "Թխած դդում, կոկոսի կաթ, դդմի սերմեր և կոճապղպեղ։",
+    "Рамен с говядиной": "Ռամեն տավարի մսով",
+    "Насыщенный бульон, лапша, томлёная говядина, яйцо, зелёный лук.": "Թանձր արգանակ, լապշա, դանդաղ եփված տավարի միս, ձու և կանաչ սոխ։",
+    "Стейк рибай": "Ռիբայ սթեյք",
+    "Мраморная говядина зернового откорма, соус демиглас и печёный картофель.": "Հացահատիկով կերակրված մարմարյա տավար, դեմիգլաս սոուս և թխած կարտոֆիլ։",
+    "Лосось на гриле": "Գրիլ սաղմոն",
+    "Филе лосося, спаржа, картофельное пюре и соус бёр-блан.": "Սաղմոնի ֆիլե, ծնեբեկ, կարտոֆիլի պյուրե և բյոռ-բլան սոուս։",
+    "Свиные рёбра BBQ": "Խոզի կողեր BBQ",
+    "Рёбра томлёные 12 часов, домашний соус барбекю, салат коул-слоу.": "12 ժամ դանդաղ եփված կողեր, տնական բարբեքյու սոուս և քոուլ-սլոու աղցան։",
+    "Бургер «Аурум»": "«Աուրում» բուրգեր",
+    "Котлета из говядины, чеддер, бекон, карамелизированный лук, картофель фри.": "Տավարի կոտլետ, չեդեր, բեկոն, կարամելացված սոխ և ֆրի կարտոֆիլ։",
+    "Пицца Маргарита": "Պիցցա Մարգարիտա",
+    "Тесто на закваске, томаты сан-марцано, моцарелла фиор ди латте, базилик.": "Թթխմորով խմոր, Սան Մարցանո լոլիկ, ֆիոր դի լատտե մոցարելլա և ռեհան։",
+    "Карбонара": "Կարբոնարա",
+    "Спагетти, гуанчиале, желток, пекорино романо и чёрный перец.": "Սպագետտի, գուանչալե, դեղնուց, պեկորինո ռոմանո և սև պղպեղ։",
+    "Паста с морепродуктами": "Պաստա ծովամթերքով",
+    "Лингвини, креветки, мидии, кальмар, томатный соус и чили.": "Լինգվինի, ծովախեցգետին, միդիաներ, կաղամար, լոլիկի սոուս և չիլի։",
+    "Ризотто с белыми грибами": "Ռիզոտո սպիտակ սնկով",
+    "Рис арборио, белые грибы, пармезан, трюфельное масло.": "Արբորիո բրինձ, սպիտակ սունկ, պարմեզան և տրյուֆելի յուղ։",
+    "Тирамису": "Տիրամիսու",
+    "Классический рецепт: маскарпоне, савоярди, эспрессо и какао.": "Դասական բաղադրատոմս՝ մասկարպոնե, սավոյարդի, էսպրեսո և կակաո։",
+    "Чизкейк Нью-Йорк": "Նյու Յորք չիզքեյք",
+    "Нежный сливочный чизкейк с ягодным соусом.": "Նուրբ սերուցքային չիզքեյք հատապտղային սոուսով։",
+    "Шоколадный фондан": "Շոկոլադե ֆոնդան",
+    "Тёплый шоколадный кекс с жидкой серединкой и шариком ванильного мороженого.": "Տաք շոկոլադե կեքս հեղուկ միջուկով և վանիլային պաղպաղակի գնդիկով։",
+    "Ягодная панна-котта": "Հատապտղային պաննա-կոտա",
+    "Сливочная панна-котта, свежие ягоды и мята.": "Սերուցքային պաննա-կոտա, թարմ հատապտուղներ և անանուխ։",
+    "Лимонад «Маракуйя-мята»": "«Մարակույա-անանուխ» լիմոնադ",
+    "Домашний лимонад из пюре маракуйи, свежей мяты и содовой.": "Տնական լիմոնադ մարակույայի պյուրեով, թարմ անանուխով և սոդայով։",
+    "Капучино": "Կապուչինո",
+    "Двойной эспрессо из зёрен свежей обжарки и бархатное молоко.": "Կրկնակի էսպրեսո թարմ բոված հատիկներից և թավշյա կաթ։",
+    "Апельсиновый фреш": "Նարնջի ֆրեշ",
+    "Свежевыжатый сок из спелых апельсинов.": "Թարմ քամված հյութ հասած նարինջներից։",
+    "Ягодный смузи": "Հատապտղային սմուզի",
+    "Клубника, черника, банан и греческий йогурт.": "Ելակ, հապալաս, բանան և հունական յոգուրտ։",
+    "Ваш заказ": "Ձեր պատվերը",
+    "Проверьте блюда, измените количество и оформите демонстрационный заказ.": "Ստուգեք ուտեստները, փոխեք քանակը և ձևակերպեք ցուցադրական պատվեր։",
+    "Блюда": "Ուտեստներ",
+    "Очистить корзину": "Դատարկել զամբյուղը",
+    "← Продолжить выбор": "← Շարունակել ընտրությունը",
+    "Оформление заказа": "Պատվերի ձևակերպում",
+    "Способ получения": "Ստացման եղանակ",
+    "Доставка": "Առաքում",
+    "Самовывоз": "Ինքնատարում",
+    "Как к вам обращаться": "Ինչպես դիմել ձեզ",
+    "Адрес доставки": "Առաքման հասցե",
+    "Улица, дом, квартира": "Փողոց, շենք, բնակարան",
+    "Комментарий к заказу": "Մեկնաբանություն պատվերին",
+    "Например: без лука, приборы на 2 персоны": "Օրինակ՝ առանց սոխի, սպասք 2 հոգու համար",
+    "Сервисный сбор": "Սպասարկման վճար",
+    "Бесплатно": "Անվճար",
+    "Добавьте блюд ещё на": "Ավելացրեք ևս",
+    "— доставка станет бесплатной": "արժողությամբ ուտեստներ, և առաքումը կլինի անվճար",
+    "Доставка бесплатная": "Առաքումն անվճար է",
+    "Итого": "Ընդամենը",
+    "Подтвердить заказ": "Հաստատել պատվերը",
+    "Оформляем…": "Ձևակերպում ենք…",
+    "Это демонстрационный заказ: оплата не производится, данные никуда не отправляются.": "Սա ցուցադրական պատվեր է․ վճարում չի կատարվում, տվյալները ոչ մի տեղ չեն ուղարկվում։",
+    "Корзина пока пуста": "Զամբյուղը դեռ դատարկ է",
+    "Загляните в меню — там много вкусного.": "Նայեք ճաշացանկին․ այնտեղ շատ համեղ բաներ կան։",
+    "Перейти в меню": "Անցնել ճաշացանկին",
+    "Очистить корзину?": "Դատարկե՞լ զամբյուղը",
+    "Все выбранные блюда будут удалены.": "Բոլոր ընտրված ուտեստները կհեռացվեն։",
+    "Да, очистить": "Այո, դատարկել",
+    "Заказ успешно оформлен!": "Պատվերը հաջողությամբ ձևակերպված է",
+    "Спасибо, {name}! Ваш демонстрационный заказ принят. Оператор перезвонит для подтверждения.": "Շնորհակալություն, {name}։ Ձեր ցուցադրական պատվերն ընդունված է։ Օպերատորը կզանգահարի՝ հաստատելու համար։",
+    "Номер заказа": "Պատվերի համար",
+    "Получение": "Ստացում",
+    "Блюд": "Ուտեստներ",
+    "Сумма": "Գումար",
+    "Доставим за": "Կառաքենք",
+    "Будет готов": "Պատրաստ կլինի",
+    "45–60 минут": "45–60 րոպեում",
+    "через 25 минут": "25 րոպեից",
+    "Бронирование столика": "Սեղանի ամրագրում",
+    "Выберите дату, время и количество гостей — мы подготовим для вас лучший столик.": "Ընտրեք ամսաթիվը, ժամը և հյուրերի քանակը․ մենք ձեզ համար կպատրաստենք լավագույն սեղանը։",
+    "Ваша бронь": "Ձեր ամրագրումը",
+    "Поля, отмеченные": "Նշանով",
+    ", обязательны для заполнения.": " նշված դաշտերը պարտադիր են։",
+    "Дата": "Ամսաթիվ",
+    "Зона": "Գոտի",
+    "Основной зал": "Գլխավոր սրահ",
+    "У окна": "Պատուհանի մոտ",
+    "VIP-зал (до 12 гостей)": "VIP սրահ (մինչև 12 հյուր)",
+    "Время": "Ժամ",
+    "Количество гостей": "Հյուրերի քանակը",
+    "Дополнительные пожелания": "Լրացուցիչ ցանկություններ",
+    "Например: отмечаем годовщину, нужен детский стульчик, аллергия на орехи…": "Օրինակ՝ նշում ենք տարեդարձ, անհրաժեշտ է մանկական աթոռ, ալերգիա ընկույզի նկատմամբ…",
+    "Демонстрационная форма: заявка не отправляется на сервер.": "Ցուցադրական ձև․ հայտը սերվեր չի ուղարկվում։",
+    "Сервированный стол": "Սպասքով դրված սեղան",
+    "Хорошо знать": "Լավ է իմանալ",
+    "Бронь сохраняется 20 минут после указанного времени.": "Ամրագրումը պահպանվում է նշված ժամից հետո 20 րոպե։",
+    "Для компаний от 10 человек предложим банкетное меню.": "10 և ավելի հոգանոց խմբերին կառաջարկենք բանկետային ճաշացանկ։",
+    "По пятницам и субботам с 20:00 — живая музыка.": "Ուրբաթ և շաբաթ օրերին՝ 20:00-ից, կենդանի երաժշտություն։",
+    "Отменить или перенести бронь можно по телефону": "Ամրագրումը չեղարկել կամ տեղափոխել կարող եք՝ զանգահարելով",
+    "Большой праздник?": "Մեծ տո՞ն է",
+    "Свадьбы, дни рождения и корпоративы — в разделе услуг.": "Հարսանիքներ, ծննդյան տոներ և կորպորատիվներ՝ ծառայությունների բաժնում։",
+    "Банкеты и мероприятия →": "Բանկետներ և միջոցառումներ →",
+    "Время уже прошло": "Այս ժամն արդեն անցել է",
+    "Все столики заняты": "Բոլոր սեղանները զբաղված են",
+    "Свободно": "Ազատ է",
+    "На эту дату свободного времени не осталось — выберите другой день.": "Այս օրվա համար ազատ ժամեր չեն մնացել․ ընտրեք մեկ այլ օր։",
+    "Бронирование доступно на ближайшие 60 дней": "Ամրագրումը հասանելի է առաջիկա 60 օրվա համար",
+    "Выберите время": "Ընտրեք ժամը",
+    "Для больших компаний предложим банкетное меню — укажите детали в пожеланиях": "Մեծ խմբերի համար կառաջարկենք բանկետային ճաշացանկ․ մանրամասները նշեք ցանկություններում",
+    "Отправляем…": "Ուղարկում ենք…",
+    "Спасибо!": "Շնորհակալություն",
+    "Ваша заявка на бронирование успешно отправлена. Мы перезвоним в течение 15 минут для подтверждения.": "Ձեր ամրագրման հայտը հաջողությամբ ուղարկված է։ Կզանգահարենք 15 րոպեի ընթացքում՝ հաստատելու համար։",
+    "Номер брони": "Ամրագրման համար",
+    "Гостей": "Հյուրեր",
+    "Дополнительные услуги": "Լրացուցիչ ծառայություններ",
+    "Организуем праздник любого масштаба: от уютного семейного ужина до свадьбы на 120 гостей.": "Կկազմակերպենք ցանկացած մասշտաբի տոն՝ հարմարավետ ընտանեկան ընթրիքից մինչև 120 հյուրով հարսանիք։",
+    "Оставить заявку": "Թողնել հայտ",
+    "Подробнее": "Մանրամասն",
+    "Дни рождения": "Ծննդյան տոներ",
+    "Праздник, который запомнится: торт от кондитера, украшение зала и комплимент имениннику.": "Տոն, որը կհիշվի․ տորթ հրուշակագործից, սրահի ձևավորում և նվեր տոնի հերոսին։",
+    "Банкетное меню от 3 500 ₽ на гостя": "Բանկետային ճաշացանկ՝ 3 500 ₽-ից մեկ հյուրի համար",
+    "Авторский торт по вашему эскизу": "Հեղինակային տորթ ձեր էսքիզով",
+    "Оформление зала шарами и цветами": "Սրահի ձևավորում փուչիկներով և ծաղիկներով",
+    "Ведущий и музыкальная программа — по запросу": "Հաղորդավար և երաժշտական ծրագիր՝ ըստ պահանջի",
+    "Свадебные банкеты": "Հարսանեկան բանկետներ",
+    "Зал до 120 гостей, свадебный координатор и меню, составленное вместе с шефом.": "Սրահ մինչև 120 հյուրի համար, հարսանեկան համակարգող և շեֆի հետ միասին կազմված ճաշացանկ։",
+    "Банкет до 120 гостей": "Բանկետ մինչև 120 հյուրի համար",
+    "Персональный свадебный координатор": "Անձնական հարսանեկան համակարգող",
+    "Дегустация меню для пары": "Ճաշացանկի համտես զույգի համար",
+    "Флористика и декор под ключ": "Ծաղկային ձևավորում և դեկոր՝ ամբողջությամբ",
+    "Корпоративные мероприятия": "Կորպորատիվ միջոցառումներ",
+    "Новогодние вечеринки, деловые ужины, презентации и тимбилдинги.": "Ամանորյա երեկույթներ, գործնական ընթրիքներ, շնորհանդեսներ և թիմբիլդինգներ։",
+    "Фуршет или банкет до 150 человек": "Ֆուրշետ կամ բանկետ մինչև 150 հոգու համար",
+    "Проектор, экран и звук": "Պրոյեկտոր, էկրան և ձայնային համակարգ",
+    "Безналичный расчёт и закрывающие документы": "Անկանխիկ վճարում և հաշվապահական փաստաթղթեր",
+    "Кулинарные мастер-классы для команды": "Խոհարարական վարպետության դասեր թիմի համար",
+    "VIP-зал": "VIP սրահ",
+    "Отдельный зал на 12 персон с камином, персональным официантом и сомелье.": "Առանձին սրահ 12 հոգու համար՝ բուխարիով, անձնական մատուցողով և սոմելիեով։",
+    "Вместимость до 12 гостей": "Տարողությունը՝ մինչև 12 հյուր",
+    "Персональный официант и сомелье": "Անձնական մատուցող և սոմելիե",
+    "Камин и отдельная аудиосистема": "Բուխարի և առանձին աուդիոհամակարգ",
+    "Индивидуальное дегустационное меню": "Անհատական համտեսի ճաշացանկ",
+    "Семейные торжества": "Ընտանեկան տոնակատարություններ",
+    "Юбилеи, крестины и семейные ужины с детским меню и аниматором.": "Հոբելյաններ, կնունքներ և ընտանեկան ընթրիքներ՝ մանկական ճաշացանկով և անիմատորով։",
+    "Детское меню и детские стульчики": "Մանկական ճաշացանկ և մանկական աթոռներ",
+    "Аниматор для детей — по запросу": "Անիմատոր երեխաների համար՝ ըստ պահանջի",
+    "Тихий зал на 40 гостей": "Հանգիստ սրահ 40 հյուրի համար",
+    "Скидка 10% на семейные праздники в будни": "10% զեղչ ընտանեկան տոների համար աշխատանքային օրերին",
+    "Индивидуальный подход": "Անհատական մոտեցում",
+    "Не нашли подходящий формат?": "Չգտա՞ք հարմար ձևաչափ",
+    "Расскажите о своей идее — наш менеджер мероприятий предложит решение под ваш бюджет.": "Պատմեք ձեր գաղափարի մասին․ մեր միջոցառումների մենեջերը կառաջարկի լուծում ձեր բյուջեին համապատասխան։",
+    "Заявка": "Հայտ",
+    "Индивидуальное мероприятие": "Անհատական միջոցառում",
+    "Дата мероприятия": "Միջոցառման ամսաթիվ",
+    "Выберите": "Ընտրեք",
+    "до 10": "մինչև 10",
+    "более 100": "ավելի քան 100",
+    "Комментарий": "Մեկնաբանություն",
+    "Пожелания по меню, оформлению, бюджету…": "Ցանկություններ ճաշացանկի, ձևավորման, բյուջեի վերաբերյալ…",
+    "Отправить заявку": "Ուղարկել հայտը",
+    "Заявка отправлена!": "Հայտն ուղարկված է",
+    "Спасибо, {name}! Менеджер мероприятий свяжется с вами в ближайшее время, чтобы обсудить детали.": "Շնորհակալություն, {name}։ Միջոցառումների մենեջերը շուտով կկապվի ձեզ հետ՝ մանրամասները քննարկելու համար։",
+    "Услуга": "Ծառայություն",
+    "Интерьер, блюда, напитки и праздники в «Ауруме». Нажмите на фотографию, чтобы увеличить её.": "Ինտերիեր, ուտեստներ, ըմպելիքներ և տոներ «Աուրումում»։ Սեղմեք լուսանկարի վրա՝ այն մեծացնելու համար։",
+    "Все фото": "Բոլոր լուսանկարները",
+    "Интерьер": "Ինտերիեր",
+    "Мероприятия": "Միջոցառումներ",
+    "Авторская подача": "Հեղինակային մատուցում",
+    "Коктейльная карта": "Կոկտեյլների քարտ",
+    "Вечерняя атмосфера": "Երեկոյան մթնոլորտ",
+    "Праздничный вечер": "Տոնական երեկո",
+    "Винная карта": "Գինու քարտ",
+    "Паста ручной работы": "Ձեռագործ պաստա",
+    "Свадебный банкет": "Հարսանեկան բանկետ",
+    "Авторские коктейли": "Հեղինակային կոկտեյլներ",
+    "День рождения": "Ծննդյան օր",
+    "Кофе": "Սուրճ",
+    "Зал у окна": "Սրահ պատուհանի մոտ"
+}
+};
+</script>
+
+<script>
+/* ===== Многоязычность ===== */
+/* =========================================================
+   Многоязычность: русский (исходный), английский, армянский.
+   Ключ словаря — исходный русский текст. Тексты на странице
+   переводятся автоматически: при загрузке, при смене языка и
+   при появлении новых элементов (MutationObserver).
+   Для строк с подстановками используется t("… {name} …", { name }).
+   ========================================================= */
+
+const LANGS = {
+  ru: { label: "Русский", short: "RU", locale: "ru-RU" },
+  en: { label: "English", short: "EN", locale: "en-US" },
+  hy: { label: "Հայերեն", short: "HY", locale: "hy-AM" },
+};
+
+let LANG = (() => {
+  try {
+    const saved = localStorage.getItem("aurum_lang");
+    if (saved && LANGS[saved]) return saved;
+  } catch { /* хранилище недоступно */ }
+  return "ru";
+})();
+document.documentElement.lang = LANG;
+
+const locale = () => LANGS[LANG].locale;
+
+/** Перевод строки. Для русского возвращается исходный текст. */
+function t(key, vars) {
+  let s = LANG !== "ru" && I18N[LANG] && I18N[LANG][key] !== undefined ? I18N[LANG][key] : key;
+  if (LANG !== "ru" && s === key) i18nMiss(key);
+  if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
+  return s;
+}
+
+/** Дата на выбранном языке. Для армянского — свои названия, т.к. не все браузеры их знают. */
+const HY_MONTHS = ["հունվարի", "փետրվարի", "մարտի", "ապրիլի", "մայիսի", "հունիսի", "հուլիսի", "օգոստոսի", "սեպտեմբերի", "հոկտեմբերի", "նոյեմբերի", "դեկտեմբերի"];
+const HY_WEEKDAYS = ["կիրակի", "երկուշաբթի", "երեքշաբթի", "չորեքշաբթի", "հինգշաբթի", "ուրբաթ", "շաբաթ"];
+function formatDate(date, { weekday = false, year = false } = {}) {
+  if (LANG === "hy") {
+    const d = `${date.getDate()} ${HY_MONTHS[date.getMonth()]}${year ? ` ${date.getFullYear()} թ.` : ""}`;
+    return weekday ? `${HY_WEEKDAYS[date.getDay()]}, ${d}` : d;
+  }
+  const opts = { day: "numeric", month: "long" };
+  if (weekday) opts.weekday = "long";
+  if (year) opts.year = "numeric";
+  return date.toLocaleDateString(locale(), opts);
+}
+
+/** Слово «блюдо» в нужной форме для числа n */
+function dishesWord(n) {
+  if (LANG === "en") return n === 1 ? "dish" : "dishes";
+  if (LANG === "hy") return "ուտեստ";
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return "блюдо";
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return "блюда";
+  return "блюд";
+}
+
+/* ---------- Автоматический перевод страницы ---------- */
+const CYRILLIC = /[А-Яа-яЁё]/;
+const I18N_ATTRS = ["placeholder", "title", "aria-label", "alt"];
+const origText = new WeakMap();   // текстовый узел → исходный текст
+const origAttrs = new WeakMap();  // элемент → { атрибут: исходное значение }
+const origHtml = new WeakMap();   // элемент с data-i18n-html → исходная разметка
+window.__i18nMissing = new Set(); // для отладки: строки без перевода
+
+function i18nMiss(s) { if (LANG !== "ru" && CYRILLIC.test(s)) window.__i18nMissing.add(s); }
+
+function trString(s) {
+  if (LANG === "ru" || !s) return s;
+  const dict = I18N[LANG];
+  if (dict[s] !== undefined) return dict[s];
+  // Вес и объём: «180 г», «300 мл»
+  const w = s.match(/^(\d+) (г|мл)$/);
+  if (w) return `${w[1]} ${dict[w[2]] || w[2]}`;
+  i18nMiss(s);
+  return s;
+}
+
+const normalize = (html) => html.replace(/\s+/g, " ").trim();
+
+function translateNode(node) {
+  if (node.nodeType === Node.TEXT_NODE) {
+    if (!origText.has(node)) {
+      if (!CYRILLIC.test(node.nodeValue)) return;
+      origText.set(node, node.nodeValue);
+    }
+    const [, lead, core, trail] = origText.get(node).match(/^(\s*)([\s\S]*?)(\s*)$/);
+    const next = lead + trString(core) + trail;
+    if (node.nodeValue !== next) node.nodeValue = next;
+    return;
+  }
+  if (node.nodeType !== Node.ELEMENT_NODE) return;
+  if (node.hasAttribute("data-no-i18n") || ["SCRIPT", "STYLE"].includes(node.tagName)) return;
+
+  // Атрибуты
+  let attrs = origAttrs.get(node);
+  for (const a of I18N_ATTRS) {
+    if (!node.hasAttribute(a)) continue;
+    if (!attrs) { attrs = {}; origAttrs.set(node, attrs); }
+    if (!(a in attrs)) {
+      if (!CYRILLIC.test(node.getAttribute(a))) continue;
+      attrs[a] = node.getAttribute(a);
+    }
+    const next = trString(attrs[a]);
+    if (node.getAttribute(a) !== next) node.setAttribute(a, next);
+  }
+
+  // У полей ввода текста переводим только подсказку, а не то, что ввёл пользователь
+  if (node.tagName === "TEXTAREA") return;
+
+  // Элементы, которые переводятся целиком вместе с разметкой
+  if (node.hasAttribute("data-i18n-html")) {
+    if (!origHtml.has(node)) origHtml.set(node, normalize(node.innerHTML));
+    const key = origHtml.get(node);
+    const next = LANG === "ru" ? key : (I18N[LANG][key] !== undefined ? I18N[LANG][key] : (i18nMiss(key), key));
+    if (normalize(node.innerHTML) !== normalize(next)) node.innerHTML = next;
+    return;
+  }
+
+  node.childNodes.forEach(translateNode);
+}
+
+function translatePage() { translateNode(document.body); }
+
+const i18nObserver = new MutationObserver((mutations) => {
+  for (const m of mutations) {
+    const parent = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+    if (parent && parent.closest("[data-no-i18n], [data-i18n-html]")) continue;
+    m.addedNodes.forEach(translateNode);
+  }
+});
+
+function setLang(lang) {
+  if (!LANGS[lang] || lang === LANG) return;
+  LANG = lang;
+  try { localStorage.setItem("aurum_lang", lang); } catch { /* ничего */ }
+  document.documentElement.lang = lang;
+  translatePage();
+  document.dispatchEvent(new CustomEvent("langchange", { detail: { lang } }));
+}
+
+/* ---------- Переключатель языка в шапке ---------- */
+function langSwitcherHtml() {
+  return `
+    <div class="lang" id="lang" data-no-i18n>
+      <button class="lang__btn" id="langBtn" aria-haspopup="true" aria-expanded="false" aria-label="Language">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+        <span id="langShort">${LANGS[LANG].short}</span>
+      </button>
+      <div class="lang__menu" role="menu">
+        ${Object.entries(LANGS).map(([k, l]) => `<button role="menuitemradio" data-lang="${k}"><b>${l.short}</b>${l.label}</button>`).join("")}
+      </div>
+    </div>`;
+}
+
+function initLangSwitcher() {
+  const box = document.getElementById("lang");
+  const btn = document.getElementById("langBtn");
+  const update = () => {
+    document.getElementById("langShort").textContent = LANGS[LANG].short;
+    box.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-checked", b.dataset.lang === LANG));
+  };
+  const close = () => { box.classList.remove("is-open"); btn.setAttribute("aria-expanded", "false"); };
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const open = box.classList.toggle("is-open");
+    btn.setAttribute("aria-expanded", open);
+  });
+  box.addEventListener("click", (e) => {
+    const item = e.target.closest("[data-lang]");
+    if (!item) return;
+    setLang(item.dataset.lang);
+    update();
+    close();
+  });
+  document.addEventListener("click", (e) => { if (!box.contains(e.target)) close(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+  update();
+}
+
+</script>
+
+<script>
+/* ===== Общая логика ===== */
+/* =========================================================
+   Общая логика сайта: шапка, подвал, корзина, уведомления,
+   модальные окна, лайтбокс, проверка форм, анимации.
+   ========================================================= */
+
+/* ---------- Иконки (inline SVG) ---------- */
+const ICONS = {
+  cart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6 5 3H2"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+  phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
+  mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  chef: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14a4 4 0 1 1 1.5-7.7A4.5 4.5 0 0 1 16.5 6.3 4 4 0 1 1 18 14v6H6z"/><path d="M6 17h12"/></svg>',
+  leaf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15"/><path d="M5 19 13 11"/></svg>',
+  wine: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10l-1 6a4 4 0 0 1-8 0z"/><path d="M12 13v8M8 21h8"/></svg>',
+  music: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
+  plate: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><path d="M2 4v6M22 4v16M2 7h0"/></svg>',
+  ig: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.8" fill="currentColor"/></svg>',
+  tg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 4.2 2.9 11.4c-1.2.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.1.9.8.9.5 0 .7-.2 1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.4-1.5zM8.8 14l9-5.7c.4-.3.8-.1.5.2l-7.7 7-.3 3.2z"/></svg>',
+  vk: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.8 17.5c-5.8 0-9.1-4-9.3-10.6h2.9c.1 4.9 2.3 6.9 4 7.4V6.9h2.7v4.2c1.7-.2 3.4-2.1 4-4.2h2.7a8 8 0 0 1-3.7 5.2 8.3 8.3 0 0 1 4.3 5.4h-3c-.6-1.9-2.2-3.4-4.3-3.6v3.6z"/></svg>',
+  yt: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg>',
+};
+
+const NAV = [
+  { href: "#home", label: "Главная" },
+  { href: "#menu", label: "Меню" },
+  { href: "#booking", label: "Бронирование" },
+  { href: "#services", label: "Услуги" },
+  { href: "#gallery", label: "Галерея" },
+  { href: "#contacts", label: "Контакты" },
+];
+
+/* ---------- Утилиты ---------- */
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const formatPrice = (n) => n.toLocaleString("ru-RU") + " ₽";
+const escapeHtml = (s) =>
+  String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const currentPage = () => "#" + ((location.hash.slice(1).split("/")[0]) || "home");
+
+/* ---------- Хранилище (localStorage с запасным вариантом в памяти) ---------- */
+const Store = (() => {
+  const memory = {};
+  return {
+    get(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return key in memory ? memory[key] : fallback;
+      }
+    },
+    set(key, value) {
+      memory[key] = value;
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* хранилище недоступно */ }
+    },
+  };
+})();
+
+/* ---------- Корзина ---------- */
+const Cart = {
+  KEY: "aurum_cart",
+  listeners: [],
+
+  items() { return Store.get(this.KEY, {}); },               // { [dishId]: qty }
+  save(items) { Store.set(this.KEY, items); this.emit(); },
+  qty(id) { return this.items()[id] || 0; },
+
+  add(id, n = 1) {
+    const items = this.items();
+    items[id] = (items[id] || 0) + n;
+    this.save(items);
+  },
+  setQty(id, qty) {
+    const items = this.items();
+    if (qty <= 0) delete items[id];
+    else items[id] = Math.min(qty, 99);
+    this.save(items);
+  },
+  remove(id) { this.setQty(id, 0); },
+  clear() { this.save({}); },
+
+  lines() {
+    const items = this.items();
+    return Object.keys(items)
+      .map((id) => ({ dish: DISHES.find((d) => d.id === +id), qty: items[id] }))
+      .filter((l) => l.dish);
+  },
+  count() { return this.lines().reduce((s, l) => s + l.qty, 0); },
+  subtotal() { return this.lines().reduce((s, l) => s + l.qty * l.dish.price, 0); },
+
+  onChange(fn) { this.listeners.push(fn); },
+  emit() { this.listeners.forEach((fn) => fn()); },
+};
+
+// Синхронизация корзины между открытыми вкладками
+window.addEventListener("storage", (e) => { if (e.key === Cart.KEY) Cart.emit(); });
+
+/* ---------- Шапка и подвал ---------- */
+function renderHeader() {
+  const page = currentPage();
+  const header = document.createElement("header");
+  header.className = "header";
+  header.innerHTML = `
+    <div class="container header__inner">
+      <a href="#home" class="logo" aria-label="${RESTAURANT.name} — на главную">
+        <span class="logo__mark">A</span>
+        <span class="logo__text">${RESTAURANT.name}<small>${RESTAURANT.tagline}</small></span>
+      </a>
+      <nav class="nav" id="nav">
+        ${NAV.map((n) => `<a href="${n.href}" class="${n.href === page ? "is-active" : ""}">${n.label}</a>`).join("")}
+      </nav>
+      <div class="header__actions">
+        <a href="#booking" class="btn btn--sm">Забронировать</a>
+        ${langSwitcherHtml()}
+        <a href="#cart" class="cart-btn" aria-label="Корзина">
+          ${ICONS.cart}<span class="cart-count" id="cartCount">0</span>
+        </a>
+        <button class="burger" id="burger" aria-label="Открыть меню" aria-controls="nav"><span></span></button>
+      </div>
+    </div>`;
+  document.body.prepend(header);
+
+  initLangSwitcher();
+  $("#burger").addEventListener("click", () => document.body.classList.toggle("menu-open"));
+  $$("#nav a").forEach((a) => a.addEventListener("click", () => document.body.classList.remove("menu-open")));
+
+  const onScroll = () => header.classList.toggle("is-solid", window.scrollY > 40);
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  updateCartBadge(false);
+  Cart.onChange(() => updateCartBadge(true));
+  requestAnimationFrame(fitHeader);
+}
+
+/** Если пункты меню не помещаются в шапку — сначала ужимаем, потом сворачиваем в «бургер» */
+function fitHeader() {
+  const body = document.body;
+  const inner = $(".header__inner");
+  const actions = $(".header__actions");
+  if (!inner) return;
+  body.classList.remove("nav-tight", "nav-compact");
+  if (window.innerWidth <= 980) return; // на планшетах и телефонах меню и так свёрнуто
+  const overflows = () => actions.getBoundingClientRect().right > inner.getBoundingClientRect().right + 1;
+  if (overflows()) body.classList.add("nav-tight");
+  if (overflows()) body.classList.add("nav-compact");
+}
+window.addEventListener("resize", fitHeader);
+document.addEventListener("langchange", fitHeader);
+if (document.fonts) document.fonts.ready.then(fitHeader);
+
+function updateCartBadge(animate) {
+  const el = $("#cartCount");
+  if (!el) return;
+  const n = Cart.count();
+  el.textContent = n > 99 ? "99+" : n;
+  el.classList.toggle("is-visible", n > 0);
+  if (animate) {
+    el.classList.remove("bump");
+    void el.offsetWidth;
+    el.classList.add("bump");
+  }
+}
+
+function renderFooter() {
+  const footer = document.createElement("footer");
+  footer.className = "footer";
+  footer.innerHTML = `
+    <div class="container">
+      <div class="footer__grid">
+        <div>
+          <a href="#home" class="logo" style="margin-bottom:18px">
+            <span class="logo__mark">A</span>
+            <span class="logo__text">${RESTAURANT.name}<small>${RESTAURANT.tagline}</small></span>
+          </a>
+          <p>Авторская кухня, фермерские продукты и тёплая атмосфера в самом сердце города.</p>
+          ${socialsHtml()}
+        </div>
+        <div>
+          <h4>Навигация</h4>
+          <ul>${NAV.map((n) => `<li><a href="${n.href}">${n.label}</a></li>`).join("")}<li><a href="#cart">Корзина</a></li></ul>
+        </div>
+        <div>
+          <h4>Часы работы</h4>
+          <ul>${RESTAURANT.hours.map(([d, t]) => `<li><span class="muted">${d}</span><br>${t}</li>`).join("")}</ul>
+        </div>
+        <div>
+          <h4>Контакты</h4>
+          <ul>
+            <li>${RESTAURANT.address}</li>
+            <li><a href="tel:${RESTAURANT.phoneHref}">${RESTAURANT.phone}</a></li>
+            <li><a href="mailto:${RESTAURANT.email}">${RESTAURANT.email}</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <span>© ${new Date().getFullYear()} <span>${RESTAURANT.name}</span>. <span>Демонстрационный учебный проект.</span></span>
+        <span>Все данные, цены и заказы — вымышленные.</span>
+      </div>
+    </div>`;
+  document.body.append(footer);
+}
+
+function socialsHtml() {
+  return `<div class="socials">${RESTAURANT.socials
+    .map((s) => `<a href="${s.url}" target="_blank" rel="noopener" aria-label="${s.name}" title="${s.name}">${ICONS[s.icon]}</a>`)
+    .join("")}</div>`;
+}
+
+/* ---------- Карточка блюда ---------- */
+function dishCardHtml(d) {
+  const tags = d.tags
+    .map((tag) => `<span class="tag ${tag === "хит" ? "tag--hit" : ""}">${tag}</span>`)
+    .join("");
+  return `
+    <article class="dish reveal" data-id="${d.id}">
+      <div class="dish__img">
+        <img src="${d.img}" alt="${escapeHtml(d.name)}" loading="lazy">
+        <div class="dish__tags">${tags}</div>
+      </div>
+      <div class="dish__body">
+        <div class="dish__title"><h3>${d.name}</h3><span class="dish__weight">${d.weight}</span></div>
+        <p class="dish__desc">${d.desc}</p>
+        <div class="dish__foot">
+          <span class="price">${formatPrice(d.price)}</span>
+          <div class="dish__action">${dishActionHtml(d.id)}</div>
+        </div>
+      </div>
+    </article>`;
+}
+
+function dishActionHtml(id) {
+  const q = Cart.qty(id);
+  if (!q) return `<button class="btn btn--sm" data-add="${id}">${ICONS.cart.replace("<svg", '<svg width="16" height="16"')} В корзину</button>`;
+  return `<div class="qty"><button data-dec="${id}" aria-label="Уменьшить">−</button><span>${q}</span><button data-inc="${id}" aria-label="Увеличить">+</button></div>`;
+}
+
+/** Делегирование кликов «в корзину / + / −» внутри контейнера с карточками */
+function bindDishActions(container) {
+  container.addEventListener("click", (e) => {
+    const add = e.target.closest("[data-add]");
+    const inc = e.target.closest("[data-inc]");
+    const dec = e.target.closest("[data-dec]");
+    if (add) {
+      const id = +add.dataset.add;
+      Cart.add(id);
+      const d = DISHES.find((x) => x.id === id);
+      toast(`<b>${d.name}</b> добавлено в корзину`, d.img);
+    } else if (inc) {
+      Cart.setQty(+inc.dataset.inc, Cart.qty(+inc.dataset.inc) + 1);
+    } else if (dec) {
+      Cart.setQty(+dec.dataset.dec, Cart.qty(+dec.dataset.dec) - 1);
+    }
+  });
+  const refresh = () =>
+    $$(".dish", container).forEach((card) => {
+      $(".dish__action", card).innerHTML = dishActionHtml(+card.dataset.id);
+    });
+  Cart.onChange(refresh);
+}
+
+/* ---------- Уведомления (toast) ---------- */
+function toast(html, img) {
+  let box = $(".toasts");
+  if (!box) {
+    box = document.createElement("div");
+    box.className = "toasts";
+    box.setAttribute("aria-live", "polite");
+    document.body.append(box);
+  }
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.innerHTML = `${img ? `<img src="${img}" alt="">` : `<span class="gold">${ICONS.check.replace("<svg", '<svg width="22" height="22"')}</span>`}<div>${html}</div>`;
+  box.append(el);
+  setTimeout(() => {
+    el.classList.add("is-hiding");
+    el.addEventListener("animationend", () => el.remove());
+  }, 2800);
+}
+
+/* ---------- Модальные окна ---------- */
+const Modal = {
+  el: null,
+  open(html, { onClose } = {}) {
+    if (!this.el) {
+      this.el = document.createElement("div");
+      this.el.className = "modal";
+      this.el.setAttribute("role", "dialog");
+      this.el.setAttribute("aria-modal", "true");
+      this.el.innerHTML = `<div class="modal__box"><button class="modal__close" aria-label="Закрыть">×</button><div class="modal__content"></div></div>`;
+      document.body.append(this.el);
+      this.el.addEventListener("click", (e) => {
+        if (e.target === this.el || e.target.closest(".modal__close") || e.target.closest("[data-close]")) this.close();
+      });
+    }
+    this.onClose = onClose;
+    $(".modal__content", this.el).innerHTML = html;
+    document.body.classList.add("no-scroll");
+    requestAnimationFrame(() => this.el.classList.add("is-open"));
+    setTimeout(() => {
+      const f = $("input, select, textarea, button:not(.modal__close)", this.el);
+      if (f) f.focus();
+    }, 100);
+  },
+  close() {
+    if (!this.el || !this.el.classList.contains("is-open")) return;
+    this.el.classList.remove("is-open");
+    document.body.classList.remove("no-scroll");
+    if (this.onClose) this.onClose();
+  },
+  isOpen() { return this.el && this.el.classList.contains("is-open"); },
+};
+
+function successHtml(title, text, details = []) {
+  return `
+    <div class="success">
+      <div class="success__icon">${ICONS.check}</div>
+      <h2 style="font-size:2rem">${title}</h2>
+      <p>${text}</p>
+      ${details.length ? `<div class="success__details">${details.map(([k, v]) => `<div><span>${k}</span><b data-no-i18n>${escapeHtml(v)}</b></div>`).join("")}</div>` : ""}
+      <button class="btn" data-close>Отлично</button>
+    </div>`;
+}
+
+/* ---------- Лайтбокс для фотографий ---------- */
+const Lightbox = {
+  el: null, list: [], index: 0,
+  open(list, index) {
+    this.list = list; this.index = index;
+    if (!this.el) {
+      this.el = document.createElement("div");
+      this.el.className = "lightbox";
+      this.el.innerHTML = `
+        <button class="lightbox__btn lightbox__close" aria-label="Закрыть">×</button>
+        <button class="lightbox__btn lightbox__prev" aria-label="Предыдущее фото">‹</button>
+        <figure><img alt=""><figcaption></figcaption></figure>
+        <button class="lightbox__btn lightbox__next" aria-label="Следующее фото">›</button>`;
+      document.body.append(this.el);
+      this.el.addEventListener("click", (e) => {
+        if (e.target.closest(".lightbox__prev")) this.step(-1);
+        else if (e.target.closest(".lightbox__next")) this.step(1);
+        else if (e.target.closest(".lightbox__close") || e.target === this.el) this.close();
+      });
+      // свайпы на телефоне
+      let x0 = null;
+      this.el.addEventListener("touchstart", (e) => (x0 = e.touches[0].clientX), { passive: true });
+      this.el.addEventListener("touchend", (e) => {
+        if (x0 === null) return;
+        const dx = e.changedTouches[0].clientX - x0;
+        if (Math.abs(dx) > 50) this.step(dx < 0 ? 1 : -1);
+        x0 = null;
+      });
+    }
+    this.render();
+    document.body.classList.add("no-scroll");
+    requestAnimationFrame(() => this.el.classList.add("is-open"));
+  },
+  render() {
+    const item = this.list[this.index];
+    const img = $("img", this.el);
+    img.src = item.src;
+    img.alt = item.title || "";
+    $("figcaption", this.el).innerHTML = `${item.title || ""}<small>${this.index + 1} / ${this.list.length}</small>`;
+    const many = this.list.length > 1;
+    $(".lightbox__prev", this.el).style.display = many ? "" : "none";
+    $(".lightbox__next", this.el).style.display = many ? "" : "none";
+  },
+  step(d) { this.index = (this.index + d + this.list.length) % this.list.length; this.render(); },
+  close() { if (!this.el) return; this.el.classList.remove("is-open"); document.body.classList.remove("no-scroll"); },
+  isOpen() { return this.el && this.el.classList.contains("is-open"); },
+};
+
+document.addEventListener("keydown", (e) => {
+  if (Lightbox.isOpen()) {
+    if (e.key === "Escape") Lightbox.close();
+    if (e.key === "ArrowLeft") Lightbox.step(-1);
+    if (e.key === "ArrowRight") Lightbox.step(1);
+  } else if (e.key === "Escape") {
+    if (Modal.isOpen()) Modal.close();
+    document.body.classList.remove("menu-open");
+  }
+});
+
+/* ---------- Проверка форм ---------- */
+const Validators = {
+  required: (v) => v.trim() !== "" || "Заполните это поле",
+  name: (v) => /^[A-Za-zА-Яа-яЁё\u0531-\u0587\s\-]{2,40}$/.test(v.trim()) || "Введите имя (только буквы, от 2 символов)",
+  phone: (v) => {
+    const digits = v.replace(/\D/g, "");
+    return (digits.length >= 10 && digits.length <= 15) || "Введите корректный номер телефона";
+  },
+  email: (v) => v.trim() === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || "Введите корректный e-mail",
+};
+
+/**
+ * Проверяет поля формы по атрибуту data-validate="required name ..."
+ * Возвращает true, если всё заполнено верно.
+ */
+function validateForm(form) {
+  let firstError = null;
+  $$("[data-validate]", form).forEach((input) => {
+    const rules = input.dataset.validate.split(" ");
+    let message = "";
+    for (const r of rules) {
+      const res = Validators[r](input.value);
+      if (res !== true) { message = res; break; }
+    }
+    setFieldError(input, message);
+    if (message && !firstError) firstError = input;
+  });
+  if (firstError) {
+    if (firstError.type !== "hidden") firstError.focus({ preventScroll: true });
+    (firstError.closest(".field") || firstError).scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  return !firstError;
+}
+
+function setFieldError(input, message) {
+  const field = input.closest(".field");
+  if (!field) return;
+  let err = $(".field__error", field);
+  if (!err) { err = document.createElement("span"); err.className = "field__error"; field.append(err); }
+  err.textContent = message;
+  field.classList.toggle("has-error", !!message);
+}
+
+/** Снимает ошибку, как только пользователь начинает исправлять поле */
+function liveValidation(form) {
+  form.addEventListener("input", (e) => {
+    const input = e.target;
+    if (input.dataset.validate && input.closest(".field.has-error")) {
+      const rules = input.dataset.validate.split(" ");
+      const bad = rules.map((r) => Validators[r](input.value)).find((r) => r !== true);
+      setFieldError(input, bad || "");
+    }
+  });
+  // Маска для телефона: оставляем только цифры, +, пробелы, скобки и дефисы
+  $$('input[type="tel"]', form).forEach((tel) =>
+    tel.addEventListener("input", () => { tel.value = tel.value.replace(/[^\d+()\-\s]/g, "").slice(0, 20); })
+  );
+}
+
+/* ---------- Анимация появления при прокрутке ---------- */
+function initReveal(root = document) {
+  const items = $$(".reveal:not(.is-visible)", root);
+  if (!("IntersectionObserver" in window)) { items.forEach((i) => i.classList.add("is-visible")); return; }
+  const io = new IntersectionObserver(
+    (entries) => entries.forEach((en) => {
+      if (en.isIntersecting) { en.target.classList.add("is-visible"); io.unobserve(en.target); }
+    }),
+    { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+  );
+  items.forEach((i) => io.observe(i));
+}
+
+/* ---------- Заглушка для незагрузившихся фото ---------- */
+const FALLBACK_IMG =
+  "data:image/svg+xml;charset=utf-8," +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a241e"/><stop offset="1" stop-color="#3d3229"/></linearGradient></defs><rect width="400" height="300" fill="url(#g)"/><g fill="none" stroke="#c9a66b" stroke-width="3" opacity=".7"><circle cx="200" cy="150" r="46"/><circle cx="200" cy="150" r="26"/><path d="M120 100v100M280 100v100"/></g></svg>'
+  );
+document.addEventListener(
+  "error",
+  (e) => {
+    const img = e.target;
+    if (img.tagName === "IMG" && !img.dataset.fallback) {
+      img.dataset.fallback = "1";
+      img.src = FALLBACK_IMG;
+      img.classList.add("img-fallback");
+    }
+  },
+  true
+);
+
+/* ---------- Запуск ---------- */
+document.addEventListener("DOMContentLoaded", () => {
+  renderHeader();
+  renderFooter();
+  initReveal();
+});
+
+</script>
+
+<script>
+/* ===== Контакты и карта ===== */
+/* Блок контактов с демонстрационной картой — используется на главной и на странице «Контакты» */
+
+function renderContacts(container) {
+  const { lat, lon } = RESTAURANT.map;
+  const d = 0.006;
+  const bbox = [lon - d * 1.8, lat - d, lon + d * 1.8, lat + d].join(",");
+  // Индекс сегодняшнего дня в таблице графика работы
+  const day = new Date().getDay(); // 0 — воскресенье
+  const todayRow = day === 0 ? 2 : day >= 5 ? 1 : 0;
+
+  container.innerHTML = `
+    <div class="contact-list reveal">
+      <div class="contact-item">
+        <div class="contact-item__icon">${ICONS.pin}</div>
+        <div><h4>Адрес</h4><p>${RESTAURANT.address}</p><span class="muted" style="font-size:.88rem">5 минут пешком от м. «Кропоткинская»</span></div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-item__icon">${ICONS.phone}</div>
+        <div><h4>Телефон</h4><a href="tel:${RESTAURANT.phoneHref}">${RESTAURANT.phone}</a></div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-item__icon">${ICONS.mail}</div>
+        <div><h4>Электронная почта</h4><a href="mailto:${RESTAURANT.email}">${RESTAURANT.email}</a></div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-item__icon">${ICONS.clock}</div>
+        <div style="flex:1"><h4>График работы</h4>
+          <table class="hours">${RESTAURANT.hours
+            .map(([dd, t], i) => `<tr class="${i === todayRow ? "is-today" : ""}"><td><span>${dd}</span>${i === todayRow ? ' · <span>сегодня</span>' : ""}</td><td>${t}</td></tr>`)
+            .join("")}</table>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-item__icon">${ICONS.ig}</div>
+        <div><h4>Мы в соцсетях</h4>${socialsHtml()}</div>
+      </div>
+    </div>
+    <div class="map reveal">
+      <iframe title="Карта расположения ресторана" loading="lazy"
+        src="https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik"></iframe>
+      <div class="map__pin"><span>${RESTAURANT.name}</span><i></i></div>
+      <span class="map__note">Демонстрационная карта · © OpenStreetMap</span>
+    </div>`;
+}
+
+</script>
+
+<script>
+/* ===== Меню ===== */
+/* Страница меню: категории, поиск, фильтры, сортировка */
+
+document.addEventListener("DOMContentLoaded", () => {
+  const grid = $("#menuGrid");
+  const empty = $("#empty");
+  const search = $("#search");
+  const sort = $("#sort");
+  const fVeg = $("#fVeg");
+  const fLight = $("#fLight");
+  const fNoSpicy = $("#fNoSpicy");
+
+  // Категория из адреса: #menu/desserts
+  const fromHash = location.hash.slice(1).split("/")[1] || "";
+  const state = { cat: CATEGORIES.some((c) => c.id === fromHash) ? fromHash : "all" };
+
+  // Кнопки категорий
+  const chips = $("#chips");
+  chips.innerHTML = CATEGORIES.map((c) => {
+    const n = c.id === "all" ? DISHES.length : DISHES.filter((d) => d.cat === c.id).length;
+    return `<button class="chip" role="tab" data-cat="${c.id}">${c.name} <span class="muted">${n}</span></button>`;
+  }).join("");
+  chips.addEventListener("click", (e) => {
+    const chip = e.target.closest(".chip");
+    if (!chip) return;
+    state.cat = chip.dataset.cat;
+    history.replaceState(null, "", state.cat === "all" ? "#menu" : "#menu/" + state.cat);
+    render();
+  });
+
+  function filtered() {
+    const q = search.value.trim().toLowerCase();
+    let list = DISHES.filter((d) =>
+      (state.cat === "all" || d.cat === state.cat) &&
+      (!q || [d.name, d.desc, t(d.name), t(d.desc)].some((x) => x.toLowerCase().includes(q))) &&
+      (!fVeg.checked || d.tags.includes("вегетарианское")) &&
+      (!fLight.checked || d.tags.includes("лёгкое")) &&
+      (!fNoSpicy.checked || !d.tags.includes("острое"))
+    );
+    if (sort.value === "price-asc") list = [...list].sort((a, b) => a.price - b.price);
+    if (sort.value === "price-desc") list = [...list].sort((a, b) => b.price - a.price);
+    if (sort.value === "name") list = [...list].sort((a, b) => t(a.name).localeCompare(t(b.name), locale()));
+    return list;
+  }
+
+
+  function render() {
+    $$(".chip", chips).forEach((c) => {
+      const active = c.dataset.cat === state.cat;
+      c.classList.toggle("is-active", active);
+      c.setAttribute("aria-selected", active);
+    });
+    const list = filtered();
+    grid.innerHTML = list.map(dishCardHtml).join("");
+    empty.hidden = list.length > 0;
+    $("#count").textContent = t("Найдено: {n} {w}", { n: list.length, w: dishesWord(list.length) });
+    initReveal(grid);
+  }
+
+  let timer;
+  search.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(render, 150); });
+  [sort, fVeg, fLight, fNoSpicy].forEach((el) => el.addEventListener("change", render));
+  $("#reset").addEventListener("click", () => {
+    search.value = "";
+    fVeg.checked = fLight.checked = fNoSpicy.checked = false;
+    sort.value = "default";
+    state.cat = "all";
+    history.replaceState(null, "", "#menu");
+    render();
+  });
+
+  document.addEventListener("langchange", render);
+
+  // Переход по ссылке вида #menu/desserts
+  document.addEventListener("routechange", (e) => {
+    const { view, sub } = e.detail;
+    if (view === "menu" && sub && CATEGORIES.some((c) => c.id === sub) && sub !== state.cat) {
+      state.cat = sub;
+      render();
+    }
+  });
+
+  bindDishActions(grid);
+  render();
+});
+
+</script>
+
+<script>
+/* ===== Корзина ===== */
+/* Страница корзины: список блюд, подсчёт стоимости, оформление заказа */
+
+const DELIVERY_PRICE = 290;
+const FREE_DELIVERY_FROM = 3000;
+const SERVICE_RATE = 0.05; // сервисный сбор 5%
+
+document.addEventListener("DOMContentLoaded", () => {
+  const list = $("#cartList");
+  const form = $("#orderForm");
+  const addressField = $("#addressField");
+  const addressInput = $("#oAddress");
+
+  const isDelivery = () => form.elements.type.value === "delivery";
+
+  function totals() {
+    const subtotal = Cart.subtotal();
+    const service = Math.round(subtotal * SERVICE_RATE);
+    const delivery = isDelivery() && subtotal < FREE_DELIVERY_FROM && subtotal > 0 ? DELIVERY_PRICE : 0;
+    return { subtotal, service, delivery, total: subtotal + service + delivery };
+  }
+
+  function renderList() {
+    const lines = Cart.lines();
+    $("#cartLayout").hidden = lines.length === 0;
+    $("#cartEmpty").hidden = lines.length > 0;
+    $("#itemsCount").textContent = `(${Cart.count()})`;
+
+    list.innerHTML = lines.map(({ dish: d, qty }) => `
+      <div class="cart-item" data-id="${d.id}">
+        <img src="${d.img}" alt="${escapeHtml(d.name)}">
+        <div>
+          <h3>${d.name}</h3>
+          <div class="cart-item__price">${formatPrice(d.price)} · <span>${d.weight}</span></div>
+        </div>
+        <div class="cart-item__right">
+          <div class="qty">
+            <button data-dec="${d.id}" aria-label="Уменьшить">−</button>
+            <span>${qty}</span>
+            <button data-inc="${d.id}" aria-label="Увеличить">+</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <span class="cart-item__sum">${formatPrice(d.price * qty)}</span>
+            <button class="icon-btn" data-remove="${d.id}" aria-label="Удалить" title="Удалить">${ICONS.trash}</button>
+          </div>
+        </div>
+      </div>`).join("");
+    renderTotals();
+  }
+
+  function renderTotals() {
+    const sum = totals();
+    $("#sSubtotal").textContent = formatPrice(sum.subtotal);
+    $("#sService").textContent = formatPrice(sum.service);
+    $("#sDelivery").textContent = sum.delivery ? formatPrice(sum.delivery) : "Бесплатно";
+    $("#sTotal").textContent = formatPrice(sum.total);
+    $("#deliveryRow").hidden = !isDelivery();
+
+    const left = FREE_DELIVERY_FROM - sum.subtotal;
+    $("#freeHint").hidden = !isDelivery();
+    $("#freeText").innerHTML = left > 0
+      ? `Добавьте блюд ещё на <b class="gold">${formatPrice(left)}</b> — доставка станет бесплатной`
+      : `<span class="gold">✓</span> Доставка бесплатная`;
+    $("#freeBar").style.width = Math.min(100, (sum.subtotal / FREE_DELIVERY_FROM) * 100) + "%";
+
+    addressField.hidden = !isDelivery();
+    if (isDelivery()) addressInput.dataset.validate = "required";
+    else { delete addressInput.dataset.validate; setFieldError(addressInput, ""); }
+  }
+
+  // Кнопки внутри списка
+  list.addEventListener("click", (e) => {
+    const inc = e.target.closest("[data-inc]");
+    const dec = e.target.closest("[data-dec]");
+    const rem = e.target.closest("[data-remove]");
+    if (inc) Cart.setQty(+inc.dataset.inc, Cart.qty(+inc.dataset.inc) + 1);
+    if (dec) Cart.setQty(+dec.dataset.dec, Cart.qty(+dec.dataset.dec) - 1);
+    if (rem) {
+      const id = +rem.dataset.remove;
+      const row = rem.closest(".cart-item");
+      const name = DISHES.find((d) => d.id === id).name;
+      row.classList.add("is-removing");
+      row.addEventListener("animationend", () => {
+        Cart.remove(id);
+        toast(`<b>${name}</b> удалено из корзины`);
+      }, { once: true });
+    }
+  });
+
+  $("#clearCart").addEventListener("click", () => {
+    Modal.open(`
+      <h2 style="font-size:2rem">Очистить корзину?</h2>
+      <p class="muted">Все выбранные блюда будут удалены.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:20px">
+        <button class="btn" id="confirmClear">Да, очистить</button>
+        <button class="btn btn--ghost" data-close>Отмена</button>
+      </div>`);
+    $("#confirmClear").addEventListener("click", () => {
+      Cart.clear();
+      Modal.close();
+      toast("Корзина очищена");
+    });
+  });
+
+  form.addEventListener("change", (e) => { if (e.target.name === "type") renderTotals(); });
+  liveValidation(form);
+
+  // Оформление заказа
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!Cart.count()) return;
+    if (!validateForm(form)) {
+      toast("Пожалуйста, заполните обязательные поля");
+      return;
+    }
+
+    const btn = $("#submitOrder");
+    btn.disabled = true;
+    btn.textContent = "Оформляем…";
+
+    // Имитация запроса к серверу
+    setTimeout(() => {
+      const sum = totals();
+      const orderNo = "A-" + Math.floor(10000 + Math.random() * 90000);
+      const eta = isDelivery() ? t("45–60 минут") : t("через 25 минут");
+      const details = [
+        ["Номер заказа", orderNo],
+        ["Имя", form.elements.name.value.trim()],
+        ["Телефон", form.elements.phone.value.trim()],
+        [isDelivery() ? "Адрес" : "Получение", isDelivery() ? form.elements.address.value.trim() : t("Самовывоз") + ", " + t(RESTAURANT.address)],
+        ["Блюд", String(Cart.count())],
+        ["Сумма", formatPrice(sum.total)],
+        [isDelivery() ? "Доставим за" : "Будет готов", eta],
+      ];
+
+      // Сохраняем историю демо-заказов
+      const history = Store.get("aurum_orders", []);
+      history.push({ orderNo, total: sum.total, date: new Date().toISOString(), items: Cart.items() });
+      Store.set("aurum_orders", history);
+
+      Modal.open(
+        successHtml(
+          "Заказ успешно оформлен!",
+          t("Спасибо, {name}! Ваш демонстрационный заказ принят. Оператор перезвонит для подтверждения.", { name: escapeHtml(form.elements.name.value.trim()) }),
+          details
+        )
+      );
+
+      Cart.clear();
+      form.reset();
+      renderTotals();
+      btn.disabled = false;
+      btn.textContent = "Подтвердить заказ";
+    }, 900);
+  });
+
+  Cart.onChange(renderList);
+  document.addEventListener("langchange", renderList);
+  renderList();
+});
+
+</script>
+
+<script>
+/* ===== Бронирование ===== */
+/* Страница бронирования: дата, время, гости, проверка полей, уведомление */
+
+document.addEventListener("DOMContentLoaded", () => {
+  const form = $("#bookingForm");
+  const dateInput = $("#bDate");
+  const timeInput = $("#bTime");
+  const guestsInput = $("#bGuests");
+  const slotsBox = $("#timeSlots");
+  const guestsBox = $("#guests");
+
+  const pad = (n) => String(n).padStart(2, "0");
+  const toISO = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+  // Даты: с сегодняшнего дня и на 60 дней вперёд
+  const today = new Date();
+  const max = new Date(); max.setDate(today.getDate() + 60);
+  dateInput.min = toISO(today);
+  dateInput.max = toISO(max);
+  // После 21:00 свободного времени на сегодня уже нет — предлагаем завтра
+  const defaultDate = () => { const d = new Date(); if (d.getHours() >= 21) d.setDate(d.getDate() + 1); return toISO(d); };
+  dateInput.value = defaultDate();
+
+  // Время: с 12:00 до 22:00 каждые 30 минут
+  const SLOTS = [];
+  for (let h = 12; h <= 22; h++) { SLOTS.push(`${pad(h)}:00`); if (h < 22) SLOTS.push(`${pad(h)}:30`); }
+
+  // Демонстрационно «занятые» слоты зависят от даты, чтобы выглядело правдоподобно
+  function busySlots(dateStr) {
+    const seed = dateStr.split("-").reduce((s, x) => s + +x, 0);
+    return SLOTS.filter((_, i) => (i * 7 + seed) % 6 === 0);
+  }
+
+  function renderSlots() {
+    const dateStr = dateInput.value;
+    const busy = dateStr ? busySlots(dateStr) : [];
+    const isToday = dateStr === toISO(new Date());
+    const now = new Date();
+    const nowMin = now.getHours() * 60 + now.getMinutes() + 30; // бронь минимум за 30 минут
+
+    slotsBox.innerHTML = SLOTS.map((slot) => {
+      const [h, m] = slot.split(":").map(Number);
+      const past = isToday && h * 60 + m < nowMin;
+      const disabled = !dateStr || past || busy.includes(slot);
+      const active = timeInput.value === slot && !disabled;
+      return `<button type="button" class="time-slot ${active ? "is-active" : ""}" data-time="${slot}" ${disabled ? "disabled" : ""}
+        title="${past ? "Время уже прошло" : busy.includes(slot) ? "Все столики заняты" : "Свободно"}">${slot}</button>`;
+    }).join("");
+
+    // Если выбранное время стало недоступным — сбрасываем
+    if (timeInput.value && !$(`.time-slot.is-active`, slotsBox)) timeInput.value = "";
+
+    if (!$(".time-slot:not(:disabled)", slotsBox) && dateStr) {
+      slotsBox.insertAdjacentHTML("beforeend", `<p class="form-note" style="grid-column:1/-1">На эту дату свободного времени не осталось — выберите другой день.</p>`);
+    }
+  }
+
+  slotsBox.addEventListener("click", (e) => {
+    const btn = e.target.closest(".time-slot");
+    if (!btn || btn.disabled) return;
+    timeInput.value = btn.dataset.time;
+    setFieldError(timeInput, "");
+    renderSlots();
+  });
+
+  dateInput.addEventListener("change", () => {
+    const v = dateInput.value;
+    if (v && (v < dateInput.min || v > dateInput.max)) {
+      setFieldError(dateInput, "Бронирование доступно на ближайшие 60 дней");
+      dateInput.value = "";
+    }
+    renderSlots();
+  });
+
+  // Гости: 1–10 и «10+»
+  const GUESTS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "10+"];
+  function renderGuests() {
+    guestsBox.innerHTML = GUESTS.map((g) =>
+      `<button type="button" class="${guestsInput.value === g ? "is-active" : ""}" data-g="${g}" ${g === "10+" ? 'style="width:auto;padding:0 16px;border-radius:999px"' : ""}>${g}</button>`
+    ).join("");
+  }
+  guestsBox.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-g]");
+    if (!b) return;
+    guestsInput.value = b.dataset.g;
+    renderGuests();
+    if (b.dataset.g === "10+") toast("Для больших компаний предложим банкетное меню — укажите детали в пожеланиях");
+  });
+
+  liveValidation(form);
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!validateForm(form)) {
+      if (!timeInput.value) setFieldError(timeInput, "Выберите время");
+      toast("Пожалуйста, заполните обязательные поля");
+      return;
+    }
+
+    const btn = $("#bSubmit");
+    btn.disabled = true;
+    btn.textContent = "Отправляем…";
+
+    setTimeout(() => {
+      const f = form.elements;
+      const dateText = formatDate(new Date(f.date.value + "T00:00"), { weekday: true });
+      const bookingNo = "B-" + Math.floor(1000 + Math.random() * 9000);
+
+      const bookings = Store.get("aurum_bookings", []);
+      bookings.push({ bookingNo, date: f.date.value, time: f.time.value, guests: f.guests.value, name: f.name.value.trim() });
+      Store.set("aurum_bookings", bookings);
+
+      Modal.open(successHtml(
+        "Спасибо!",
+        "Ваша заявка на бронирование успешно отправлена. Мы перезвоним в течение 15 минут для подтверждения.",
+        [
+          ["Номер брони", bookingNo],
+          ["Дата", dateText],
+          ["Время", f.time.value],
+          ["Гостей", f.guests.value],
+          ["Зона", f.zone.selectedOptions[0].textContent],
+          ["Имя", f.name.value.trim()],
+          ["Телефон", f.phone.value.trim()],
+        ]
+      ));
+
+      form.reset();
+      dateInput.value = defaultDate();
+      timeInput.value = "";
+      guestsInput.value = "2";
+      renderSlots();
+      renderGuests();
+      btn.disabled = false;
+      btn.textContent = "Забронировать";
+    }, 900);
+  });
+
+  renderSlots();
+  renderGuests();
+});
+
+</script>
+
+<script>
+/* ===== Услуги ===== */
+/* Страница услуг: карточки, «Подробнее» и форма заявки во всплывающем окне */
+
+document.addEventListener("DOMContentLoaded", () => {
+  const box = $("#servicesList");
+
+  box.innerHTML = SERVICES.map((s, i) => `
+    <article class="service reveal" id="${s.id}">
+      <div class="service__img"><img src="${s.img}" alt="${s.title}" loading="lazy"></div>
+      <div class="service__body">
+        <span class="service__num">0${i + 1}</span>
+        <h2>${s.title}</h2>
+        <p>${s.short}</p>
+        <div class="service__actions">
+          <button class="btn" data-request="${s.id}">Оставить заявку</button>
+          <button class="btn btn--ghost" data-more="${s.id}">Подробнее</button>
+        </div>
+      </div>
+    </article>`).join("");
+  initReveal(box);
+
+  document.addEventListener("click", (e) => {
+    const more = e.target.closest("[data-more]");
+    const req = e.target.closest("[data-request]");
+    if (more) openDetails(more.dataset.more);
+    if (req) openRequest(req.dataset.request);
+  });
+
+  function openDetails(id) {
+    const s = SERVICES.find((x) => x.id === id);
+    Modal.open(`
+      <img src="${s.img}" alt="${s.title}" style="border-radius:12px;aspect-ratio:16/9;object-fit:cover;width:100%;margin-bottom:22px">
+      <h2 style="font-size:2rem">${s.title}</h2>
+      <p class="muted">${s.short}</p>
+      <ul class="check-list">${s.details.map((d) => `<li>${d}</li>`).join("")}</ul>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <button class="btn" data-request="${s.id}">Оставить заявку</button>
+        <button class="btn btn--ghost" data-close>Закрыть</button>
+      </div>`);
+  }
+
+  function openRequest(id) {
+    const s = SERVICES.find((x) => x.id === id);
+    const title = s ? s.title : "Индивидуальное мероприятие";
+    const minDate = new Date().toISOString().slice(0, 10);
+    Modal.open(`
+      <span class="eyebrow">Заявка</span>
+      <h2 style="font-size:2rem">${title}</h2>
+      <form class="form" id="requestForm" novalidate>
+        <div class="form-row">
+          <div class="field">
+            <label for="rName">Имя <span class="req">*</span></label>
+            <input id="rName" name="name" data-validate="required name" placeholder="Ваше имя">
+          </div>
+          <div class="field">
+            <label for="rPhone">Телефон <span class="req">*</span></label>
+            <input id="rPhone" name="phone" type="tel" data-validate="required phone" placeholder="+7 (900) 000-00-00">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="rDate">Дата мероприятия <span class="req">*</span></label>
+            <input id="rDate" name="date" type="date" min="${minDate}" data-validate="required">
+          </div>
+          <div class="field">
+            <label for="rGuests">Количество гостей <span class="req">*</span></label>
+            <select id="rGuests" name="guests" data-validate="required">
+              <option value="">Выберите</option>
+              <option>до 10</option><option>10–25</option><option>25–50</option><option>50–100</option><option>более 100</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="rEmail">E-mail</label>
+          <input id="rEmail" name="email" type="email" data-validate="email" placeholder="example@mail.ru">
+        </div>
+        <div class="field">
+          <label for="rComment">Комментарий</label>
+          <textarea id="rComment" name="comment" placeholder="Пожелания по меню, оформлению, бюджету…"></textarea>
+        </div>
+        <button class="btn btn--block" type="submit">Отправить заявку</button>
+      </form>`);
+
+    const form = $("#requestForm");
+    liveValidation(form);
+    form.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      if (!validateForm(form)) return;
+      const f = form.elements;
+      const name = f.name.value.trim();
+      Modal.open(successHtml(
+        "Заявка отправлена!",
+        t("Спасибо, {name}! Менеджер мероприятий свяжется с вами в ближайшее время, чтобы обсудить детали.", { name: escapeHtml(name) }),
+        [
+          ["Услуга", t(title)],
+          ["Дата", formatDate(new Date(f.date.value + "T00:00"), { year: true })],
+          ["Гостей", f.guests.selectedOptions[0].textContent],
+          ["Телефон", f.phone.value.trim()],
+        ]
+      ));
+    });
+  }
+
+});
+
+</script>
+
+<script>
+/* ===== Главная страница ===== */
+    document.addEventListener("DOMContentLoaded", () => {
+      // Популярные блюда
+      const popular = $("#popular");
+      popular.innerHTML = DISHES.filter((d) => d.popular).slice(0, 6).map(dishCardHtml).join("");
+      bindDishActions(popular);
+
+      // Преимущества
+      $("#advantages").innerHTML = ADVANTAGES.map((a) => `
+        <div class="feature reveal">
+          <div class="feature__icon">${ICONS[a.icon]}</div>
+          <h3>${a.title}</h3>
+          <p>${a.text}</p>
+        </div>`).join("");
+
+      // Интерьер (мозаика + увеличение)
+      const titles = ["Главный зал", "Вечерний свет", "Барная стойка", "Летняя веранда"];
+      const list = INTERIOR.map((src, i) => ({ src: src.replace(/w=\d+/, "w=1600"), title: t(titles[i]) }));
+      $("#interior").innerHTML = INTERIOR.map((src, i) =>
+        `<div class="mosaic__item" data-i="${i}"><img src="${src}" alt="${titles[i]}" loading="lazy"></div>`).join("");
+      $("#interior").addEventListener("click", (e) => {
+        const item = e.target.closest(".mosaic__item");
+        if (item) Lightbox.open(list, +item.dataset.i);
+      });
+
+      // Отзывы
+      $("#reviews").innerHTML = REVIEWS.map((r) => `
+        <div class="review reveal">
+          <div class="stars">${"★".repeat(r.stars)}</div>
+          <p>${r.text}</p>
+          <b>${r.name}</b>
+        </div>`).join("");
+
+      // Контакты
+      renderContacts($("#homeContacts"));
+      initReveal();
+    });
+  
+</script>
+
+<script>
+/* ===== Галерея ===== */
+    document.addEventListener("DOMContentLoaded", () => {
+      const box = $("#gallery");
+      const filter = $("#galleryFilter");
+      const LABELS = { interior: "Интерьер", food: "Блюда", drinks: "Напитки", events: "Мероприятия" };
+      let current = [];
+
+      function render(cat) {
+        current = GALLERY.filter((g) => cat === "all" || g.cat === cat);
+        box.innerHTML = current.map((g, i) => `
+          <figure class="gallery__item" data-i="${i}" style="animation-delay:${i * 40}ms">
+            <img src="${g.img.replace("w=1400", "w=700")}" alt="${g.title}" loading="lazy">
+            <figcaption>${g.title}</figcaption>
+          </figure>`).join("");
+        $$(".chip", filter).forEach((c) => c.classList.toggle("is-active", c.dataset.cat === cat));
+      }
+
+      filter.addEventListener("click", (e) => {
+        const chip = e.target.closest(".chip");
+        if (chip) render(chip.dataset.cat);
+      });
+
+      box.addEventListener("click", (e) => {
+        const item = e.target.closest(".gallery__item");
+        if (!item) return;
+        Lightbox.open(current.map((g) => ({ src: g.img, title: `${t(g.title)} · ${t(LABELS[g.cat])}` })), +item.dataset.i);
+      });
+
+      render("all");
+    });
+  
+</script>
+
+<script>
+/* ===== Страница контактов ===== */
+    document.addEventListener("DOMContentLoaded", () => {
+      renderContacts($("#contactBlock"));
+      initReveal();
+
+      const form = $("#feedbackForm");
+      liveValidation(form);
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!validateForm(form)) return;
+        const name = form.elements.name.value.trim();
+        Modal.open(successHtml("Сообщение отправлено!", t("Спасибо, {name}! Мы ответим вам на указанный e-mail.", { name: escapeHtml(name) })));
+        form.reset();
+      });
+    });
+  
+</script>
+
+<script>
+/* ===== Роутер ===== */
+/* =========================================================
+   Роутер: все «страницы» находятся в этом файле и
+   переключаются по адресу (#menu, #cart, #booking …)
+   ========================================================= */
+const VIEW_TITLES = {"home": "Аурум — ресторан авторской кухни", "menu": "Меню — Аурум", "cart": "Корзина — Аурум", "booking": "Бронирование столика — Аурум", "services": "Банкеты и мероприятия — Аурум", "gallery": "Галерея — Аурум", "contacts": "Контакты — Аурум"};
+
+function route() {
+  const [name, sub] = location.hash.slice(1).split("/");
+  const view = VIEW_TITLES[name] ? name : "home";
+
+  $$(".view").forEach((el) => (el.hidden = el.dataset.view !== view));
+  document.body.classList.toggle("has-hero", view === "home");
+  document.title = t(VIEW_TITLES[view]);
+  $$("#nav a").forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === "#" + view));
+  document.body.classList.remove("menu-open");
+  if (Modal.isOpen()) Modal.close();
+  if (Lightbox.isOpen()) Lightbox.close();
+
+  const target = sub && document.getElementById(sub);
+  if (target) setTimeout(() => target.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+  else window.scrollTo({ top: 0, behavior: "instant" });
+
+  document.dispatchEvent(new CustomEvent("routechange", { detail: { view, sub } }));
+  initReveal();
+}
+
+window.addEventListener("hashchange", route);
+
+// Смена языка: закрываем окна и обновляем заголовок вкладки
+document.addEventListener("langchange", () => {
+  if (Modal.isOpen()) Modal.close();
+  const name = location.hash.slice(1).split("/")[0];
+  document.title = t(VIEW_TITLES[name] || VIEW_TITLES.home);
+});
+
+// Перевод страницы после того, как все разделы отрисованы
+document.addEventListener("DOMContentLoaded", () => {
+  translatePage();
+  i18nObserver.observe(document.body, { childList: true, subtree: true });
+  fitHeader();
+});
+document.addEventListener("DOMContentLoaded", route);
+
+</script>
+
+</body>
+</html>
